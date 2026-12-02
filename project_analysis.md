@@ -18,16 +18,16 @@
     - [x] Comprendere la rappresentazione ad alberi  
     - [x] Definire terminali e operatori  
     - [x] Definire la grammatica e i vincoli delle regole  
-    - [ ] Studiare selezione, crossover e mutazione  
-    - [ ] Definire popolazione, generazioni ed elitismo  
+    - [x] Studiare selezione, crossover e mutazione  
+    - [x] Definire popolazione, generazioni ed elitismo  
     - [ ] Decidere se utilizzare DEAP o implementare il GP autonomamente  
 4. Metriche e funzione fitness: definire un metodo misurabile per stabilire cosa caratterizza una grotta "interessante"  
     - [x] Componenti della fitness: densità d'aria e connettività  
     - [x] Peso componenti nella prima fitness  
-    - [ ] Approfondire branching, dead ends e dimensioni delle camere  
-    - [ ] Decidere quali metriche entrano nella fitness  
-    - [ ] Definire come gestire risultati degeneri (tutto roccia o quasi tutto aria)  
-    - [ ] Verificare che le metriche siano coerenti con il modello 3D  
+    - [x] Approfondire branching, dead ends e dimensioni delle camere  
+    - [x] Decidere quali metriche entrano nella fitness  
+    - [x] Definire come gestire risultati degeneri (tutto roccia o quasi tutto aria)  
+    - [x] Verificare che le metriche siano coerenti con il modello 3D  
 5. Implementazione del CA e della baseline: sistema di generazione di grotte funzionante senza GP  
     - [ ] Creare l'inizializzazione dei seed.
     - [ ] Implementare l'aggiornamento del CA.
@@ -501,3 +501,92 @@ Parametri:
 
 > Oss: così è possibile scambiare anche sottoalberi con un numero diverso di figli (es: AND con NOT)  
 
+## 3.5. Mutation: subtree  
+
+In modo molto simile al crossover, con le stesse accortezze sulla tipizzazione e sulla profondità massima dell'albero ottenuto.  
+
+Parametri:  
+* probabilità di mutazione fissata inizialmente al 30%  
+* profondità massima del sottoalbero generato pari a 2 (per introdurre non troppe variazioni alla regola originale)  
+
+## 3.6. Elitism  
+
+Scelgo di mantenere i migliori 2 individui della popolazione precedente in quella successiva, andando a generare solo gli individui rimanenti (28).  
+
+Come primo valore è una percentuale ragionevole (6,7%) della popolazione.  
+
+## 3.7. Reproduction  
+
+> Oss: si potrebbe valutare di riutilizzare così come sono un 5% di individui dalla popolazione precedente, come se sopravvivessero fino alla prossima generazione, indipendentemente dalla loro fitness (al contrario dell'elitismo)  
+
+## Specifiche finali del GP  
+
+* Rappresentazione: Tree-based GP  
+* Grammatica: Boolean expression  
+* Terminali: $n$, interi 0–24  
+* Confronti: $\lt,\gt,=,\le,\ge$  
+* Operatori booleani: AND, OR, NOT  
+* Popolazione: 30  
+* Generazione iniziale:	Ramped Half-and-Half  
+* Profondità: 2-5  
+* Selezione: Tournament, k = 3  
+* Crossover: Strongly typed subtree crossover 70%  
+* Mutazione: Subtree mutation 30%  
+* Elitismo:	2 individui  
+* Generazioni: 30–50, da verificare  
+
+# 4. Metriche e fitness  
+
+## Metriche  
+
+Metriche iniziali individuate:  
+* densità d'aria: $\rho=\frac{N_{air}}{N_{tot}}$ con $\rho_{target}=35%$  
+    * ottenendo $F_{density}=\max(0,1-\frac{|\rho-\rho_{target}|}{\rho_{target}})$  
+    * > Oss: va calcolata rispetto ai blocchi effettivamente modificabili dall'algoritmo, e non anche quelli esterni, di bordo, che rimangono sempre roccia
+* connettività: $F_{connectivity}=\frac{L}A$  
+    * dove $L$ è il n° di voxel appartenenti alla componente d'aria connessa più grande e $A$ sono i voxel d'aria totali
+
+L'accessibilità effettiva è valutata attraverso la 6-neighbor connectivity, quindi due voxel sono considerati collegati solo nel caso in cui condividono una faccia del cubo che li rappresenta nello spazio 3D.  
+
+Infine avevo ipotizzato una fitness del tipo:  
+
+$$F=0.4\cdot F_{density}+0.6\cdot F_{connectivity}$$
+
+> Oss: la fitness definita in questo modo potrebbe essere troppo semplice per permettere la generazione di strutture sufficientemente complesse, quindi inizialmente va bene ma da valutare l'implementazione di ulteriori campi che adesso sono definiti come "descrittivi"  
+
+Campi descrittivi non utilizzati per la valutazione:  
+* Numero di diramazioni  
+* Numero e dimensione delle camere
+* Numero di vicoli ciechi
+* Lunghezza dei passaggi
+* Complessità geometrica  
+* Diversità morfologica tra le grotte  
+
+## Fitness  
+
+Prevedo di valutare un individuo su 5 scenari diversi in modo che le prestazioni su uno solo non identifichino automaticamente la sua bravura.  
+
+Verrà eseguita la media sugli scenari (generazioni differenti dei voxel di nucleazione).  
+
+Ogni scenario prevede:  
+* Un volume inizialmente pieno di roccia  
+* 5 voxel d'aria iniziali, posizionati casualmente e distanziati  
+* Una configurazione iniziale deterministica, generata con un seed fissato  
+
+$$\hookrightarrow F_{individual}=\frac{1}5\sum_{i=1}^5F_i$$
+
+Dove $F_i$ è la fitness di un individuo calcolata sullo scenario $i$.  
+
+> Nota: tecnica chiamata Common Random Numbers. Tutti gli individui che vengono dalla stessa generazione devono essere valutati sugli stessi 5 scenari, per non confondere le fitness. Ciò rende il loro confronto più equo.  
+
+Oss: può essere utilie tenere conto anche della deviazione standard della fitness di un individuo per i 5 scenari:  
+
+$$\sigma_F=\sqrt{F_{individual}}$$
+
+## Casi degeneri  
+
+Le metriche utilizzate e la fitness già tengono conto e gestiscono (dal punto di vista di assegnazione dei punteggi) i casi degeneri come:  
+* Nessun voxel d'aria  
+* Pochissimi voxel d'aria: connettività bassa  
+* Quasi tutto il volume scavato: la densità penalizzerà il risultato  
+* Più componenti isolate: la connettività ne terrà conto  
