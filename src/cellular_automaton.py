@@ -2,10 +2,12 @@
 import numpy as np
 from numpy.typing import NDArray
 
+from collections.abc import Callable
+
 
 Grid = NDArray[np.uint8]
 
-
+# Conta dei vicini con vicinato di Moore a 26 vicini
 def count_rock_neighbors(grid: Grid) -> Grid:
     """Count the rock neighbors of every voxel in a 3D grid."""
 
@@ -38,3 +40,50 @@ def count_rock_neighbors(grid: Grid) -> Grid:
                 neighbor_counts += neighbors
 
     return neighbor_counts
+
+# GP rule agnostic
+def apply_ca_rule(
+    grid: Grid,
+    neighbor_counts: Grid,
+    rule: Callable[[int], bool],
+) -> Grid:
+    """Apply the CA transition rule and return the next grid."""
+
+    next_grid = grid.copy()
+
+    # Erosione: aria rimane aria
+    next_grid[grid == 0] = 0
+
+    # Regole fisse del CA:
+    # La roccia con 25 vicini roccia viene scavata
+    next_grid[(grid == 1) & (neighbor_counts == 25)] = 0
+    # La roccia con 26 vicini roccia rimane tale
+    next_grid[(grid == 1) & (neighbor_counts == 26)] = 1
+
+    # Regola del GP applicata in voxel con [0,24] vicini roccia
+    for n in range(25):
+        mask = (grid == 1) & (neighbor_counts == n)
+        # solo se esistono voxel con quel n° di vicini
+        if np.any(mask):
+            next_grid[mask] = int(rule(n))
+
+    return next_grid
+
+
+
+def run_ca_step(grid: Grid, rule: Callable[[int], bool]) -> Grid:
+    """Run one complete iteration of the cellular automaton."""
+
+    neighbor_counts = count_rock_neighbors(grid)
+
+    next_grid = apply_ca_rule(grid, neighbor_counts, rule)
+
+    # Mantiene i bordi solidi ad ogni step
+    next_grid[0, :, :] = 1
+    next_grid[-1, :, :] = 1
+    next_grid[:, 0, :] = 1
+    next_grid[:, -1, :] = 1
+    next_grid[:, :, 0] = 1
+    next_grid[:, :, -1] = 1
+
+    return next_grid
