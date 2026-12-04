@@ -7,6 +7,11 @@ Una delle regole hard-coded attualmente scava direttamente un blocco vicino ad u
 2. Far decretare alla regola generata dal GP come partire dal punto d'origine
 
 
+## Visualizzazione iniziale della grotta  
+
+Meglio visualizzazione con cubi (voxel di matplotlib) o con superficie di transizione aria-roccia approssimata con l'ausilio di triangoli (libreria scikit-image e metodo Marching Cubes)?
+
+
 # Software  
 
 ## `cellular_automaton.py`  
