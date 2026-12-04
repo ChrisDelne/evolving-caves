@@ -5,7 +5,8 @@ import pytest
 from src.cellular_automaton import (
     count_rock_neighbors, 
     apply_ca_rule,
-    run_ca_step
+    run_ca_step,
+    run_ca
 )
 
 
@@ -171,5 +172,50 @@ def test_run_ca_step_preserves_original_grid():
         return False
 
     run_ca_step(grid, rule)
+
+    assert np.array_equal(grid, original_grid)
+
+
+#---------------------- TEST SUL MOTORE ----------------------
+
+def test_run_ca_stops_when_stable():
+    grid = np.ones((5, 5, 5), dtype=np.uint8) # Tutti voxel hanno 26 vicini
+
+    def rule(n: int) -> bool: # Scava sempre
+        return False
+
+    final_grid, steps = run_ca(grid, rule)
+
+    # Non ci sono voxel per cui la regola possa essere applicata
+    assert steps == 1
+    assert np.array_equal(final_grid, grid)
+
+
+def test_run_ca_respects_max_steps():
+    grid = np.ones((7, 7, 7), dtype=np.uint8)
+    grid[3, 3, 3] = 0
+
+    def rule(n: int) -> bool:
+        return False
+
+    final_grid, steps = run_ca(grid, rule, max_steps=2)
+
+    expected_grid = run_ca_step(grid, rule)
+    expected_grid = run_ca_step(expected_grid, rule)
+
+    assert steps == 2
+    assert np.array_equal(final_grid, expected_grid)
+
+# Stessa logica del test run_ca_step_preserves_original_grid
+def test_run_ca_does_not_modify_original_grid():
+    grid = np.ones((7, 7, 7), dtype=np.uint8)
+    grid[3, 3, 3] = 0
+
+    original_grid = grid.copy()
+
+    def rule(n: int) -> bool:
+        return False
+
+    run_ca(grid, rule)
 
     assert np.array_equal(grid, original_grid)

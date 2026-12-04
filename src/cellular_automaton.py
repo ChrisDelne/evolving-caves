@@ -87,3 +87,30 @@ def run_ca_step(grid: Grid, rule: Callable[[int], bool]) -> Grid:
     next_grid[:, :, -1] = 1
 
     return next_grid
+
+# Motore del CA
+def run_ca(
+    grid: Grid,
+    rule: Callable[[int], bool],
+    max_steps: int = 20,
+) -> tuple[Grid, int]:
+    """Run the cellular automaton until stabilization or max_steps."""
+
+    if max_steps < 1:
+        raise ValueError("max_steps must be at least 1.")
+
+    # Prevenzione della modifica della griglia originale per tutto il processo
+    current_grid = grid.copy()
+
+    steps = 0
+    for _ in range(max_steps): # 1° criterio di stop: n° massimo di step
+        next_grid = run_ca_step(current_grid, rule)
+        steps += 1
+
+        # 2° criterio di stop: stabilizzazione della griglia (nessuna modifica)
+        if np.array_equal(next_grid, current_grid):
+            break
+
+        current_grid = next_grid
+
+    return current_grid, steps
