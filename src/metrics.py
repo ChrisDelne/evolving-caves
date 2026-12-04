@@ -3,6 +3,9 @@ from numpy.typing import NDArray
 
 from scipy import ndimage
 
+from collections.abc import Callable, Sequence
+from src.cellular_automaton import run_ca
+
 Grid = NDArray[np.uint8]
 
 
@@ -65,3 +68,40 @@ def calculate_connectivity(grid: Grid) -> float:
     # ~ 0.5: il volume d'aria è equamente diviso in due cavità
     # -> 0: volume d'aria frammentato in tante cavità isolate
     return float(largest_component / air_voxels)
+
+
+def calculate_fitness(grid: Grid) -> float:
+    """Calculate the fitness of a generated cave system: 0.4*F_density + 0.6*F_connectivity."""
+
+    air_density = calculate_air_density(grid)
+    connectivity = calculate_connectivity(grid)
+
+    density_fitness = max(0.0, 1.0 - abs(air_density - 0.35) / 0.35)
+
+    fitness = 0.4 * density_fitness + 0.6 * connectivity
+
+    return fitness
+
+# Valutiamo un individuo su 5 configurazioni iniziali
+def evaluate_rule(
+    rule: Callable[[int], bool],
+    initial_grids: Sequence[Grid],
+    max_steps: int = 20,
+) -> tuple[float, float]:
+    """Evaluate a CA rule across multiple initial configurations."""
+
+    if not initial_grids:
+        raise ValueError("At least one initial grid is required.")
+
+    fitness_scores = []
+
+    for initial_grid in initial_grids:
+        final_grid, _ = run_ca(initial_grid, rule, max_steps=max_steps)
+
+        fitness = calculate_fitness(final_grid)
+        fitness_scores.append(fitness)
+
+    mean_fitness = float(np.mean(fitness_scores))
+    std_fitness = float(np.std(fitness_scores))
+
+    return mean_fitness, std_fitness

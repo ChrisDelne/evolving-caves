@@ -3,8 +3,11 @@ import pytest
 
 from src.metrics import (
     calculate_air_density,
-    calculate_connectivity
+    calculate_connectivity,
+    calculate_fitness,
+    evaluate_rule
 )
+from src.cellular_automaton import run_ca
 
 
 #------------------ TEST SULLA DENSITÀ D'ARIA ------------------
@@ -86,3 +89,69 @@ def test_calculate_connectivity_no_air():
     grid = np.ones((5, 5, 5), dtype=np.uint8)
 
     assert calculate_connectivity(grid) == 0.0
+
+
+#------------------ TEST SULLA FITNESS ------------------
+
+def test_calculate_fitness_connected_air():
+    grid = np.ones((5, 5, 5), dtype=np.uint8)
+
+    grid[1, 1, 1:-1] = 0
+    grid[1, 2, 1:-1] = 0
+    grid[2, 1, 1:-1] = 0
+
+    expected_density = 1.0 - abs(1 / 3 - 0.35) / 0.35
+
+    assert calculate_fitness(grid) == pytest.approx(0.4 * expected_density + 0.6)
+
+
+def test_calculate_fitness_no_air():
+    grid = np.ones((5, 5, 5), dtype=np.uint8)
+
+    assert calculate_fitness(grid) == 0.0
+
+
+def test_calculate_fitness_disconnected_air():
+    grid = np.ones((5, 5, 5), dtype=np.uint8)
+
+    grid[2, 2, 2] = 0
+    grid[2, 3, 3] = 0
+
+    expected_density = 1.0 - abs(2 / 27 - 0.35) / 0.35
+
+    assert calculate_fitness(grid) == pytest.approx(0.4 * expected_density + 0.6 * 0.5)
+
+
+#------------------ TEST SULLA FITNESS DELL'INDIVIDUO ------------------
+
+def test_evaluate_rule_returns_mean_and_std():
+    grid_1 = np.ones((9, 9, 9), dtype=np.uint8)
+    grid_1[4, 4, 4] = 0
+
+    grid_2 = np.ones((9, 9, 9), dtype=np.uint8)
+    grid_2[2, 2, 2] = 0
+    grid_2[6, 6, 6] = 0
+
+    initial_grids = [grid_1, grid_2]
+
+    def keep_rock(n: int) -> bool:
+        return True
+
+    scores = []
+
+    for grid in initial_grids:
+        final_grid, _ = run_ca(grid, keep_rock, max_steps=1)
+        scores.append(calculate_fitness(final_grid))
+
+    expected_mean = np.mean(scores)
+    expected_std = np.std(scores)
+
+    mean_fitness, std_fitness = evaluate_rule(keep_rock, initial_grids, max_steps=1)
+
+    assert mean_fitness == pytest.approx(expected_mean)
+    assert std_fitness == pytest.approx(expected_std)
+
+
+def test_evaluate_rule_rejects_empty_scenarios():
+    with pytest.raises(ValueError):
+        evaluate_rule(lambda n: True, [])
