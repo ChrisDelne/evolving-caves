@@ -5,7 +5,8 @@ from src.metrics import (
     calculate_air_density,
     calculate_connectivity,
     calculate_fitness,
-    evaluate_rule
+    evaluate_rule,
+    analyze_air_components
 )
 from src.cellular_automaton import run_ca
 
@@ -155,3 +156,37 @@ def test_evaluate_rule_returns_mean_and_std():
 def test_evaluate_rule_rejects_empty_scenarios():
     with pytest.raises(ValueError):
         evaluate_rule(lambda n: True, [])
+
+
+#------------------ TEST SULLE COMPONENTI DEL VOLUME D'ARIA ------------------
+
+def test_analyze_air_components_single_component():
+    grid = np.ones((7, 7, 7), dtype=np.uint8)
+    grid[3, 3, 3] = 0
+
+    assert analyze_air_components(grid) == (1, 1, 1)
+
+
+def test_analyze_air_components_multiple_components():
+    grid = np.ones((7, 7, 7), dtype=np.uint8)
+
+    grid[2, 2, 2] = 0
+    grid[4, 4, 4] = 0
+
+    assert analyze_air_components(grid) == (2, 1, 2)
+
+
+def test_analyze_air_components_connected_region():
+    grid = np.ones((7, 7, 7), dtype=np.uint8)
+
+    grid[2, 2, 2] = 0
+    grid[3, 2, 2] = 0
+    grid[4, 2, 2] = 0
+
+    assert analyze_air_components(grid) == (1, 3, 3)
+
+
+def test_analyze_air_components_no_air():
+    grid = np.ones((7, 7, 7), dtype=np.uint8)
+
+    assert analyze_air_components(grid) == (0, 0, 0)

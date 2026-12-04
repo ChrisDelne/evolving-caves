@@ -29,45 +29,15 @@ def calculate_air_density(grid: Grid) -> float:
 def calculate_connectivity(grid: Grid) -> float:
     """Calculate the connectivity of the interior air voxels."""
 
-    if grid.ndim != 3:
-        raise ValueError("Grid must be three-dimensional.")
-
-    interior = grid[1:-1, 1:-1, 1:-1]
-
-    if interior.size == 0:
-        raise ValueError("Grid must have a non-empty interior.")
-
-    air_mask = interior == 0
-
-    air_voxels = np.count_nonzero(air_mask)
+    _, largest_component, air_voxels = analyze_air_components(grid)
 
     if air_voxels == 0:
         return 0.0
 
-    structure = np.zeros((3, 3, 3), dtype=np.uint8)
-
-    structure[1, 1, 1] = 1
-    structure[0, 1, 1] = 1
-    structure[2, 1, 1] = 1
-    structure[1, 0, 1] = 1
-    structure[1, 2, 1] = 1
-    structure[1, 1, 0] = 1
-    structure[1, 1, 2] = 1
-
-    labeled_grid, num_components = ndimage.label(
-        air_mask,
-        structure=structure,
-    )
-
-    # Parto da 1 perché l'etichetta 0 è assegnata ai voxel solidi
-    component_sizes = np.bincount(labeled_grid.ravel())[1:]
-
-    largest_component = np.max(component_sizes)
-
     # -> 1: la maggior parte dell'aria appartiene alla stessa grotta
     # ~ 0.5: il volume d'aria è equamente diviso in due cavità
     # -> 0: volume d'aria frammentato in tante cavità isolate
-    return float(largest_component / air_voxels)
+    return largest_component / air_voxels
 
 
 def calculate_fitness(grid: Grid) -> float:
@@ -105,3 +75,45 @@ def evaluate_rule(
     std_fitness = float(np.std(fitness_scores))
 
     return mean_fitness, std_fitness
+
+
+def analyze_air_components(grid: Grid) -> tuple[int, int, int]:
+    """Analyze the connected components of interior air voxels.
+
+    Returns a tuple containing:
+       - Number of connected components.
+       - Size of the largest component.
+       - Total number of air voxels.
+    """
+
+    if grid.ndim != 3:
+        raise ValueError("Grid must be three-dimensional.")
+
+    interior = grid[1:-1, 1:-1, 1:-1]
+
+    if interior.size == 0:
+        raise ValueError("Grid must have a non-empty interior.")
+
+    air_mask = interior == 0
+    air_voxels = int(np.count_nonzero(air_mask))
+
+    if air_voxels == 0:
+        return 0, 0, 0
+
+    structure = np.zeros((3, 3, 3), dtype=np.uint8)
+
+    structure[1, 1, 1] = 1
+    structure[0, 1, 1] = 1
+    structure[2, 1, 1] = 1
+    structure[1, 0, 1] = 1
+    structure[1, 2, 1] = 1
+    structure[1, 1, 0] = 1
+    structure[1, 1, 2] = 1
+
+    labeled_grid, num_components = ndimage.label(air_mask, structure=structure)
+
+    component_sizes = np.bincount(labeled_grid.ravel())[1:]
+
+    largest_component = int(np.max(component_sizes))
+
+    return int(num_components), largest_component, air_voxels

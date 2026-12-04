@@ -11,11 +11,11 @@ def baseline_rule(n: int) -> bool:
     """Baseline rule: excavate when fewer than 22 rock neighbors."""
     return n < 22 # Scava zone già relativamente aperte, quelle con pochi vicini (tra 22 e 24)
 
+baseline_rule_description = "(n < 22)"
 
 def main() -> None:
     initial_grid = generate_initial_grid(seed=42)
 
-    baseline_rule_description = "(n < 22)"
     final_grid, steps = run_ca(initial_grid, baseline_rule, max_steps=20)
 
     # La vista esclude i bordi che sono sempre solidi per scelta progettuale
