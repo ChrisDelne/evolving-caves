@@ -469,6 +469,12 @@ def evaluate_population(
     if not population:
         raise ValueError("Population must not be empty.")
 
+    for index, individual in enumerate(population):
+        if not validate_tree(individual):
+            raise ValueError(
+                f"Individual {index} does not follow the GP grammar."
+            )
+
     if not initial_grids:
         raise ValueError("At least one initial grid is required.")
 

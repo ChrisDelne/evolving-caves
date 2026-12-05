@@ -5,7 +5,9 @@ from src.gp_representation import (
     Node,
     evaluate_tree,
     validate_tree,
-    generate_random_tree
+    generate_random_tree,
+    tree_from_dict,
+    tree_to_dict
 )
 
 
@@ -177,6 +179,51 @@ def test_validate_unknown_operator():
     assert validate_tree(tree) is False
 
 
+def test_validate_tree_rejects_constant_on_left():
+    tree = Node(
+        "boolean",
+        "<=",
+        [
+            Node("numeric", 5, []),
+            Node("numeric", 21, []),
+        ],
+    )
+
+    assert not validate_tree(tree)
+
+
+def test_validate_tree_rejects_variable_on_right():
+    tree = Node(
+        "boolean",
+        "==",
+        [
+            Node("numeric", "n", []),
+            Node("numeric", "n", []),
+        ],
+    )
+
+    assert not validate_tree(tree)
+
+
+def test_validate_tree_accepts_valid_comparison():
+    tree = Node(
+        "boolean",
+        "<=",
+        [
+            Node("numeric", "n", []),
+            Node("numeric", 21, []),
+        ],
+    )
+
+    assert validate_tree(tree)
+
+
+def test_evaluate_tree_numeric_constant():
+    node = Node("numeric", 5, [])
+
+    assert evaluate_tree(node, 10) == 5
+
+
 #------------------ TEST SULLA GENERAZIONE DELL'ALBERO ------------------
 
 # Funzione di supporto ai test
@@ -254,3 +301,26 @@ def test_full_tree_leaves_have_same_depth():
     leaf_depths = get_leaf_depths(tree)
 
     assert all(depth == max_depth for depth in leaf_depths)
+
+
+#------------------ TEST SULLA SERIALIZZAZIONE DELL'ALBERO ------------------
+
+def test_tree_serialization_round_trip():
+    original = generate_random_tree("grow", 4, seed=42)
+
+    serialized = tree_to_dict(original)
+    reconstructed = tree_from_dict(serialized)
+
+    assert reconstructed == original
+    assert validate_tree(reconstructed)
+
+
+def test_tree_from_dict_rejects_invalid_tree():
+    invalid_data = {
+        "node_type": "boolean",
+        "value": "AND",
+        "children": [],
+    }
+
+    with pytest.raises(ValueError):
+        tree_from_dict(invalid_data)
