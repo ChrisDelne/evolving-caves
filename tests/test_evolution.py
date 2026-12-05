@@ -6,16 +6,23 @@ from src.evolution import (
     get_tree_depth,
     clone_tree,
     subtree_mutation,
-    create_next_generation
+    create_next_generation,
+    evaluate_population,
+    run_evolution
 )
 from src.gp_representation import (
     Node,
     validate_tree,
-    generate_random_tree
+    generate_random_tree,
+    evaluate_tree
 )
 
 import random
 import pytest
+
+from src.initialization import generate_initial_grid
+from src.metrics import evaluate_rule
+
 
 #------------------ TEST SULLA POPOLAZIONE INIZIALE ------------------
 
@@ -401,3 +408,150 @@ def test_next_generation_rejects_mismatched_fitness():
             [],
             random.Random(42),
         )
+
+
+# ------------------ TEST SULLA VALUTAZIONE DELLA POPOLAZIONE ------------------
+
+def test_evaluate_population_returns_one_score_per_individual():
+    population = [
+        generate_random_tree("full", 2, seed=10),
+        generate_random_tree("grow", 2, seed=20),
+    ]
+
+    initial_grids = [
+        generate_initial_grid(seed=101),
+        generate_initial_grid(seed=102),
+    ]
+
+    fitness_scores, fitness_stds = evaluate_population(
+        population,
+        initial_grids,
+        max_steps=5,
+    )
+
+    assert len(fitness_scores) == len(population)
+    assert len(fitness_stds) == len(population)
+
+
+def test_evaluate_population_returns_valid_fitness_values():
+    population = [
+        generate_random_tree("full", 2, seed=10),
+        generate_random_tree("grow", 2, seed=20),
+    ]
+
+    initial_grids = [generate_initial_grid(seed=101)]
+
+    fitness_scores, fitness_stds = evaluate_population(
+        population,
+        initial_grids,
+        max_steps=5,
+    )
+
+    assert all(0.0 <= score <= 1.0 for score in fitness_scores)
+    assert all(std >= 0.0 for std in fitness_stds)
+
+
+def test_evaluate_population_rejects_empty_population():
+    with pytest.raises(ValueError):
+        evaluate_population(
+            [],
+            [generate_initial_grid(seed=101)],
+        )
+
+
+def test_evaluate_population_rejects_empty_scenarios():
+    population = [
+        generate_random_tree("full", 2, seed=10)
+    ]
+
+    with pytest.raises(ValueError):
+        evaluate_population(population, [])
+
+
+# ------------------ TEST SULL'EVOLUZIONE COMPLETA ------------------
+
+def test_run_evolution_returns_best_individual_and_history():
+    population = [
+        generate_random_tree("full", 2, seed=10),
+        generate_random_tree("grow", 2, seed=20),
+        generate_random_tree("full", 3, seed=30),
+        generate_random_tree("grow", 3, seed=40),
+    ]
+
+    initial_grids = [
+        generate_initial_grid(seed=101),
+    ]
+
+    best_individual, history = run_evolution(
+        population,
+        initial_grids,
+        generations=2,
+        seed=42,
+        max_steps=3,
+        elite_count=1,
+    )
+
+    assert validate_tree(best_individual)
+    assert len(history) == 2
+    assert 0.0 <= history[-1]["best_fitness"] <= 1.0
+    assert isinstance(history[-1]["best_rule"], str)
+
+
+def test_run_evolution_is_reproducible():
+    population_a = [
+        generate_random_tree("full", 2, seed=10),
+        generate_random_tree("grow", 2, seed=20),
+        generate_random_tree("full", 3, seed=30),
+        generate_random_tree("grow", 3, seed=40),
+    ]
+
+    population_b = [
+        generate_random_tree("full", 2, seed=10),
+        generate_random_tree("grow", 2, seed=20),
+        generate_random_tree("full", 3, seed=30),
+        generate_random_tree("grow", 3, seed=40),
+    ]
+
+    initial_grids = [
+        generate_initial_grid(seed=101),
+    ]
+
+    best_a, history_a = run_evolution(
+        population_a, initial_grids,
+        generations=2, seed=42, max_steps=3, elite_count=1,
+    )
+
+    best_b, history_b = run_evolution(
+        population_b, initial_grids,
+        generations=2, seed=42, max_steps=3, elite_count=1,
+    )
+
+    assert best_a == best_b
+    assert history_a == history_b
+
+
+def test_run_evolution_rejects_empty_population():
+    with pytest.raises(ValueError):
+        run_evolution([], [generate_initial_grid(seed=101)])
+
+
+def test_run_evolution_rejects_empty_scenarios():
+    population = [
+        generate_random_tree("full", 2, seed=10),
+    ]
+
+    with pytest.raises(ValueError):
+        run_evolution(population, [])
+
+
+def test_run_evolution_rejects_invalid_generation_count():
+    population = [
+        generate_random_tree("full", 2, seed=10),
+    ]
+
+    initial_grids = [
+        generate_initial_grid(seed=101),
+    ]
+
+    with pytest.raises(ValueError):
+        run_evolution(population, initial_grids, generations=0)

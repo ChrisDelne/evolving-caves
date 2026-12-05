@@ -4,8 +4,13 @@ import random
 from src.gp_representation import (
     Node,
     generate_random_tree,
-    validate_tree
+    validate_tree,
+    evaluate_tree,
+    tree_to_string
 )
+
+from collections.abc import Sequence
+from src.metrics import evaluate_rule
 
 
 def generate_initial_population(
@@ -370,15 +375,13 @@ def create_next_generation(
     max_depth: int = 5,
     tournament_size: int = 3,
 ) -> list[Node]:
-    """Create a new generation using elitism, crossover and mutation."""
+    """Create the next generation using elitism, crossover and mutation."""
 
     if not population:
         raise ValueError("Population must not be empty.")
 
     if len(population) != len(fitness_scores):
-        raise ValueError(
-            "Population and fitness scores must have the same length."
-        )
+        raise ValueError("Population and fitness scores must have the same length.")
 
     if not 0 <= elite_count <= len(population):
         raise ValueError("Invalid elite count.")
@@ -392,65 +395,207 @@ def create_next_generation(
     if tournament_size < 1:
         raise ValueError("Tournament size must be at least 1.")
 
-    # Identifica i migliori individui (elitismo)
-    ranked_indices = sorted(
+    # Mantiene gli individui migliori (elitism)
+    sorted_indices = sorted(
         range(len(population)),
         key=lambda index: fitness_scores[index],
         reverse=True,
     )
 
-    # Copia i migliori senza modificarli
     new_population = [
         clone_tree(population[index])
-        for index in ranked_indices[:elite_count]
+        for index in sorted_indices[:elite_count]
     ]
 
-    # Riempi i posti rimanenti con crossover e mutation: la popolazione deve rimanere sempre pari a 30
-    # se crossover: riempi fino a due posti
-    # se mutation: riempi un solo posto
-    while len(new_population) < len(population):
+    remaining_slots = len(population) - elite_count
 
-        if rng.random() < crossover_probability:
-            parent_a = select_parent(
-                population,
-                fitness_scores,
-                rng,
-                tournament_size,
-            )
+    # Alloca slot per crossover e mutation in base alla loro probabilità
+    crossover_slots = round(remaining_slots * crossover_probability)
+    mutation_slots = remaining_slots - crossover_slots
 
-            parent_b = select_parent(
-                population,
-                fitness_scores,
-                rng,
-                tournament_size,
-            )
+    # Genera prole da crossover
+    while crossover_slots > 0:
+        parent_a = select_parent(
+            population, fitness_scores, rng, tournament_size
+        )
+        parent_b = select_parent(
+            population, fitness_scores, rng, tournament_size
+        )
 
-            child_a, child_b = subtree_crossover(
-                parent_a,
-                parent_b,
-                rng,
-                max_depth=max_depth,
-            )
+        child_a, child_b = subtree_crossover(
+            parent_a,
+            parent_b,
+            rng,
+            max_depth=max_depth,
+        )
 
-            new_population.append(child_a)
+        new_population.append(child_a)
+        crossover_slots -= 1
 
-            if len(new_population) < len(population):
-                new_population.append(child_b)
+        if crossover_slots > 0:
+            new_population.append(child_b)
+            crossover_slots -= 1
 
-        else:
-            parent = select_parent(
-                population,
-                fitness_scores,
-                rng,
-                tournament_size,
-            )
+    # Genera prole da mutation
+    for _ in range(mutation_slots):
+        parent = select_parent(
+            population, fitness_scores, rng, tournament_size
+        )
 
-            child = subtree_mutation(
-                parent,
-                rng,
-                max_depth=max_depth,
-            )
+        child = subtree_mutation(
+            parent,
+            rng,
+            max_depth=max_depth,
+        )
 
-            new_population.append(child)
+        new_population.append(child)
+
+    # Randomizza l'ordine della prole mantenendo l'elite in cima
+    offspring = new_population[elite_count:]
+    rng.shuffle(offspring)
+    new_population = new_population[:elite_count] + offspring
 
     return new_population
+
+
+def evaluate_population(
+    population: list[Node],
+    initial_grids: Sequence,
+    max_steps: int = 20,
+    verbose: bool = False,
+) -> tuple[list[float], list[float]]:
+    """Evaluate every individual on the same initial scenarios."""
+
+    if not population:
+        raise ValueError("Population must not be empty.")
+
+    if not initial_grids:
+        raise ValueError("At least one initial grid is required.")
+
+    fitness_scores = []
+    fitness_stds = []
+
+    for index, individual in enumerate(population, start=1):
+
+        if verbose:
+            expression = tree_to_string(individual)
+            print(
+                f"  Individual {index}/{len(population)}: "
+                f"{expression}"
+            )
+
+        rule = lambda n, tree=individual: evaluate_tree(tree, n)
+
+        mean_fitness, std_fitness = evaluate_rule(
+            rule,
+            initial_grids,
+            max_steps=max_steps,
+        )
+
+        fitness_scores.append(mean_fitness)
+        fitness_stds.append(std_fitness)
+
+        if verbose:
+            print(
+                f"    Mean fitness: {mean_fitness:.4f} "
+                f"| Scenario std: {std_fitness:.4f}"
+            )
+
+    return fitness_scores, fitness_stds
+
+# Motore del GP: coordina tutte le altre funzioni per eseguire l'evoluzione
+def run_evolution(
+    initial_population: list[Node],
+    initial_grids: Sequence,
+    generations: int = 30,
+    seed: int | None = None,
+    max_steps: int = 20,
+    elite_count: int = 2,
+    crossover_probability: float = 0.7,
+    max_depth: int = 5,
+    tournament_size: int = 3,
+) -> tuple[Node, list[dict[str, int | float | str]]]:
+    """Run the genetic programming evolution process."""
+
+    if not initial_population:
+        raise ValueError("Initial population must not be empty.")
+
+    if not initial_grids:
+        raise ValueError("At least one initial grid is required.")
+
+    if generations < 1:
+        raise ValueError("Generations must be at least 1.")
+
+    rng = random.Random(seed)
+
+    population = initial_population
+
+    best_individual = None
+    best_fitness = float("-inf")
+
+    history: list[dict[str, int | float | str]] = []
+
+    for generation in range(1, generations + 1):
+
+        print(f"\n========== GENERATION {generation} ==========")
+
+        fitness_scores, fitness_stds = evaluate_population(
+            population,
+            initial_grids,
+            max_steps=max_steps,
+            verbose=True,
+        )
+
+        best_index = max(
+            range(len(population)),
+            key=lambda index: fitness_scores[index],
+        )
+
+        generation_best = fitness_scores[best_index]
+        generation_mean = float(sum(fitness_scores) / len(fitness_scores))
+        generation_best_std = fitness_stds[best_index]
+
+        generation_best_individual = population[best_index]
+        generation_best_rule = tree_to_string(generation_best_individual)
+
+        print("\n--- Generation summary ---")
+        print(f"Best rule: {generation_best_rule}")
+        print(f"Best fitness: {generation_best:.4f}")
+        print(f"Mean fitness: {generation_mean:.4f}")
+        print(f"Best rule scenario std: {generation_best_std:.4f}")
+
+        history.append(
+            {
+                "generation": generation,
+                "best_fitness": generation_best,
+                "mean_fitness": generation_mean,
+                "best_fitness_std": generation_best_std,
+                "best_rule": generation_best_rule,
+            }
+        )
+
+        # Mantieni una copia del milgior individuo trovato finora
+        if generation_best > best_fitness:
+            best_fitness = generation_best
+            best_individual = clone_tree(generation_best_individual)
+
+        # Dopo l'ultima valutazione, nessuna nuova generazione
+        if generation < generations:
+            population = create_next_generation(
+                population,
+                fitness_scores,
+                rng,
+                elite_count=elite_count,
+                crossover_probability=crossover_probability,
+                max_depth=max_depth,
+                tournament_size=tournament_size,
+            )
+
+    if best_individual is None:
+        raise RuntimeError("Evolution did not produce a best individual.")
+
+    print("\n========== EVOLUTION COMPLETE ==========")
+    print(f"Best rule found: {tree_to_string(best_individual)}")
+    print(f"Best fitness: {best_fitness:.4f}")
+
+    return best_individual, history

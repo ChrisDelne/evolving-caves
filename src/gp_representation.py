@@ -193,3 +193,29 @@ def generate_random_tree(
         rng=rng,
         force_operator=True,
     )
+
+# Funzione di mera visualizzazione
+def tree_to_string(node: Node) -> str:
+    """Convert a GP expression tree into a readable expression."""
+
+    if node.value == "n":
+        return "n"
+
+    if type(node.value) is int:
+        return str(node.value)
+
+    if node.value in ("<", ">", "==", "<=", ">="):
+        left = tree_to_string(node.children[0])
+        right = tree_to_string(node.children[1])
+        return f"({left} {node.value} {right})"
+
+    if node.value in ("AND", "OR"):
+        left = tree_to_string(node.children[0])
+        right = tree_to_string(node.children[1])
+        return f"({left} {node.value} {right})"
+
+    if node.value == "NOT":
+        child = tree_to_string(node.children[0])
+        return f"(NOT {child})"
+
+    raise ValueError(f"Unknown node operator: {node.value}")
