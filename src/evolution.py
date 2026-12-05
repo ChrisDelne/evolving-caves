@@ -192,10 +192,10 @@ def subtree_crossover(
 
     for _ in range(max_attempts):
 
-        # Select a random node in parent A.
+        # Seleziona un nodo casuale da parent A
         path_a, node_type_a = rng.choice(paths_a)
 
-        # Find nodes of the same type in parent B.
+        # Seleziona nodi compatibili dal parent B.
         compatible_paths_b = [
             path
             for path, node_type in paths_b
@@ -207,11 +207,11 @@ def subtree_crossover(
 
         path_b = rng.choice(compatible_paths_b)
 
-        # Retrieve the selected subtrees.
+        # Ottiene i soggetti selezionati
         subtree_a = get_node_at_path(parent_a, path_a)
         subtree_b = get_node_at_path(parent_b, path_b)
 
-        # Exchange the selected subtrees.
+        # Scambia
         child_a = replace_subtree(
             parent_a,
             path_a,
@@ -224,7 +224,7 @@ def subtree_crossover(
             subtree_a,
         )
 
-        # Validate both offspring.
+        # Valida la prole
         if (
             validate_tree(child_a)
             and validate_tree(child_b)
@@ -233,5 +233,129 @@ def subtree_crossover(
         ):
             return child_a, child_b
 
-    # If no valid crossover is found, return unchanged copies.
+    # Se nessun crossover è valido, ritorna copie dei genitori
     return clone_tree(parent_a), clone_tree(parent_b)
+
+# Funzione di supporto alla mutation
+def _generate_boolean_subtree(
+    rng: random.Random,
+    max_depth: int,
+) -> Node:
+    """Generate a random boolean subtree within a depth limit."""
+
+    if max_depth < 1:
+        raise ValueError("Boolean subtree depth must be at least 1.")
+
+    # A comparison is the simplest valid boolean subtree.
+    if max_depth == 1 or rng.random() < 0.5:
+        operator = rng.choice(["<", ">", "==", "<=", ">="])
+        constant = rng.randint(0, 24)
+
+        return Node(
+            "boolean",
+            operator,
+            [
+                Node("numeric", "n", []),
+                Node("numeric", constant, []),
+            ],
+        )
+
+    operator = rng.choice(["AND", "OR", "NOT"])
+    child_depth = max_depth - 1
+
+    if operator == "NOT":
+        children = [
+            _generate_boolean_subtree(rng, child_depth)
+        ]
+    else:
+        children = [
+            _generate_boolean_subtree(rng, child_depth),
+            _generate_boolean_subtree(rng, child_depth),
+        ]
+
+    return Node("boolean", operator, children)
+
+
+def subtree_mutation(
+    individual: Node,
+    rng: random.Random,
+    max_depth: int = 5,
+    max_subtree_depth: int = 2,
+    max_attempts: int = 20,
+) -> Node:
+    """Perform strongly typed subtree mutation."""
+
+    if max_depth < 1:
+        raise ValueError("Maximum tree depth must be at least 1.")
+
+    if max_subtree_depth < 1:
+        raise ValueError("Maximum subtree depth must be at least 1.")
+
+    if max_attempts < 1:
+        raise ValueError("Maximum attempts must be at least 1.")
+
+    if not validate_tree(individual):
+        raise ValueError("Individual must be a valid GP tree.")
+
+    if get_tree_depth(individual) > max_depth:
+        raise ValueError("Individual exceeds the maximum tree depth.")
+
+    paths = get_node_paths(individual)
+
+    # Seleziona nodi booleani o costanti numeriche
+    # escludendo la variabile "n" per evitare situazioni tipo (17 < 8)
+    # n sempre a sinistra e costante a destra
+    eligible_paths = []
+
+    for path, node_type in paths:
+        node = get_node_at_path(individual, path)
+
+        if node_type == "boolean":
+            available_depth = max_depth - len(path)
+
+            if available_depth >= 1:
+                eligible_paths.append(path)
+
+        elif node_type == "numeric" and type(node.value) is int:
+            eligible_paths.append(path)
+
+    if not eligible_paths:
+        return clone_tree(individual)
+
+    for _ in range(max_attempts):
+        path = rng.choice(eligible_paths)
+        selected_node = get_node_at_path(individual, path)
+
+        if selected_node.node_type == "boolean":
+            available_depth = max_depth - len(path)
+            replacement_depth = min(
+                max_subtree_depth,
+                available_depth,
+            )
+
+            replacement = _generate_boolean_subtree(
+                rng,
+                replacement_depth,
+            )
+
+        else:
+            replacement = Node(
+                "numeric",
+                rng.randint(0, 24),
+                [],
+            )
+
+        mutated = replace_subtree(
+            individual,
+            path,
+            replacement,
+        )
+
+        if (
+            validate_tree(mutated)
+            and get_tree_depth(mutated) <= max_depth
+        ):
+            return mutated
+
+    # Nessuna mutazione valida => ritorna copia dell'individuo originale
+    return clone_tree(individual)

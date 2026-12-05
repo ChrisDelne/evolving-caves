@@ -4,7 +4,8 @@ from src.evolution import (
     select_parent,
     subtree_crossover,
     get_tree_depth,
-    clone_tree
+    clone_tree,
+    subtree_mutation
 )
 from src.gp_representation import (
     Node,
@@ -204,6 +205,80 @@ def test_crossover_rejects_invalid_max_depth():
         subtree_crossover(
             parent_a,
             parent_b,
+            random.Random(42),
+            max_depth=0,
+        )
+
+
+# ------------------ TEST SULLA MUTATION ------------------
+
+def test_mutation_returns_valid_tree():
+    individual = generate_random_tree("full", 4, seed=10)
+
+    mutated = subtree_mutation(
+        individual,
+        random.Random(42),
+    )
+
+    assert validate_tree(mutated)
+
+
+def test_mutation_respects_maximum_depth():
+    individual = generate_random_tree("full", 5, seed=10)
+
+    mutated = subtree_mutation(
+        individual,
+        random.Random(42),
+        max_depth=5,
+    )
+
+    assert get_tree_depth(mutated) <= 5
+
+
+def test_mutation_does_not_modify_original():
+    individual = generate_random_tree("full", 4, seed=10)
+    original = clone_tree(individual)
+
+    subtree_mutation(
+        individual,
+        random.Random(42),
+    )
+
+    assert individual == original
+
+
+def test_mutation_is_reproducible():
+    individual = generate_random_tree("full", 4, seed=10)
+
+    mutated_a = subtree_mutation(
+        individual,
+        random.Random(42),
+    )
+
+    mutated_b = subtree_mutation(
+        individual,
+        random.Random(42),
+    )
+
+    assert mutated_a == mutated_b
+
+
+def test_mutation_rejects_invalid_individual():
+    invalid_tree = Node("boolean", "UNKNOWN", [])
+
+    with pytest.raises(ValueError):
+        subtree_mutation(
+            invalid_tree,
+            random.Random(42),
+        )
+
+
+def test_mutation_rejects_invalid_max_depth():
+    individual = generate_random_tree("full", 3, seed=10)
+
+    with pytest.raises(ValueError):
+        subtree_mutation(
+            individual,
             random.Random(42),
             max_depth=0,
         )
