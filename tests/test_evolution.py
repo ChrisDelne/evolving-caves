@@ -1,10 +1,19 @@
 
-from src.evolution import generate_initial_population
-from src.gp_representation import Node, validate_tree
+from src.evolution import (
+    generate_initial_population,
+    select_parent,
+    subtree_crossover,
+    get_tree_depth,
+    clone_tree
+)
+from src.gp_representation import (
+    Node,
+    validate_tree,
+    generate_random_tree
+)
 
 import random
 import pytest
-from src.evolution import select_parent
 
 #------------------ TEST SULLA POPOLAZIONE INIZIALE ------------------
 
@@ -117,3 +126,84 @@ def test_tournament_selection_rejects_invalid_tournament_size():
 
     with pytest.raises(ValueError):
         select_parent(population, [0.8], random.Random(42), tournament_size=0)
+
+
+# ------------------ TEST SUL CROSSOVER ------------------
+
+def test_crossover_returns_two_valid_offspring():
+    parent_a = generate_random_tree("full", 4, seed=10)
+    parent_b = generate_random_tree("grow", 4, seed=20)
+
+    child_a, child_b = subtree_crossover(
+        parent_a,
+        parent_b,
+        random.Random(42),
+        max_depth=5,
+    )
+
+    assert validate_tree(child_a)
+    assert validate_tree(child_b)
+
+
+def test_crossover_respects_maximum_depth():
+    parent_a = generate_random_tree("full", 5, seed=10)
+    parent_b = generate_random_tree("full", 5, seed=20)
+
+    child_a, child_b = subtree_crossover(
+        parent_a,
+        parent_b,
+        random.Random(42),
+        max_depth=5,
+    )
+
+    assert get_tree_depth(child_a) <= 5
+    assert get_tree_depth(child_b) <= 5
+
+
+def test_crossover_does_not_modify_parents():
+    parent_a = generate_random_tree("full", 4, seed=10)
+    parent_b = generate_random_tree("grow", 4, seed=20)
+
+    original_a = clone_tree(parent_a)
+    original_b = clone_tree(parent_b)
+
+    subtree_crossover(
+        parent_a,
+        parent_b,
+        random.Random(42),
+    )
+
+    assert parent_a == original_a
+    assert parent_b == original_b
+
+
+def test_crossover_is_reproducible():
+    parent_a = generate_random_tree("full", 4, seed=10)
+    parent_b = generate_random_tree("grow", 4, seed=20)
+
+    children_a = subtree_crossover(
+        parent_a,
+        parent_b,
+        random.Random(42),
+    )
+
+    children_b = subtree_crossover(
+        parent_a,
+        parent_b,
+        random.Random(42),
+    )
+
+    assert children_a == children_b
+
+
+def test_crossover_rejects_invalid_max_depth():
+    parent_a = generate_random_tree("full", 3, seed=10)
+    parent_b = generate_random_tree("grow", 3, seed=20)
+
+    with pytest.raises(ValueError):
+        subtree_crossover(
+            parent_a,
+            parent_b,
+            random.Random(42),
+            max_depth=0,
+        )
