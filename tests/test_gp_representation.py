@@ -1,7 +1,12 @@
 
 import pytest
 
-from src.gp_representation import Node, evaluate_tree, validate_tree
+from src.gp_representation import (
+    Node,
+    evaluate_tree,
+    validate_tree,
+    generate_random_tree
+)
 
 
 def create_comparison(operator: str, constant: int) -> Node:
@@ -170,3 +175,82 @@ def test_validate_unknown_operator():
     tree = Node("boolean", "XOR", [])
 
     assert validate_tree(tree) is False
+
+
+#------------------ TEST SULLA GENERAZIONE DELL'ALBERO ------------------
+
+# Funzione di supporto ai test
+def get_tree_depth(node: Node) -> int:
+    """Calculate tree depth, with the root at depth zero."""
+
+    if not node.children:
+        return 0
+
+    return 1 + max(get_tree_depth(child) for child in node.children)
+
+
+def test_generate_full_tree():
+    tree = generate_random_tree(
+        method="full",
+        max_depth=4,
+        seed=42,
+    )
+
+    assert validate_tree(tree) is True
+    assert get_tree_depth(tree) == 4
+
+
+def test_generate_grow_tree():
+    tree = generate_random_tree(
+        method="grow",
+        max_depth=5,
+        seed=42,
+    )
+
+    assert validate_tree(tree) is True
+    assert 2 <= get_tree_depth(tree) <= 5
+
+
+def test_generate_tree_is_reproducible():
+    tree_1 = generate_random_tree("grow", 4, seed=42)
+    tree_2 = generate_random_tree("grow", 4, seed=42)
+
+    assert tree_1 == tree_2
+
+
+def test_generate_tree_rejects_invalid_method():
+    with pytest.raises(ValueError):
+        generate_random_tree("invalid", 4)
+
+
+def test_generate_tree_rejects_invalid_depth():
+    with pytest.raises(ValueError):
+        generate_random_tree("full", 1)
+
+# Funzione di supporto al test
+def get_leaf_depths(node: Node, depth: int = 0) -> list[int]:
+    """Return the depth of every leaf in the tree."""
+
+    if not node.children:
+        return [depth]
+
+    leaf_depths = []
+
+    for child in node.children:
+        leaf_depths.extend(get_leaf_depths(child, depth + 1))
+
+    return leaf_depths
+
+
+def test_full_tree_leaves_have_same_depth():
+    max_depth = 4
+
+    tree = generate_random_tree(
+        method="full",
+        max_depth=max_depth,
+        seed=42,
+    )
+
+    leaf_depths = get_leaf_depths(tree)
+
+    assert all(depth == max_depth for depth in leaf_depths)

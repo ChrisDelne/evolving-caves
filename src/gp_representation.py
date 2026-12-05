@@ -2,6 +2,8 @@
 from dataclasses import dataclass
 from typing import Any
 
+import random
+
 
 @dataclass
 class Node:
@@ -98,3 +100,96 @@ def validate_tree(node: Node) -> bool:
         )
 
     return False
+
+# Ad uso interno
+def _generate_comparison(rng: random.Random) -> Node:
+    """Generate a random comparison between n and an integer constant."""
+
+    operator = rng.choice(["<", ">", "==", "<=", ">="])
+    constant = rng.randint(0, 24)
+
+    return Node(
+        node_type="boolean",
+        value=operator,
+        children=[
+            Node("numeric", "n", []),
+            Node("numeric", constant, []),
+        ],
+    )
+
+# Ad uso interno
+def _generate_boolean_subtree(
+    depth: int,
+    max_depth: int,
+    method: str,
+    rng: random.Random,
+    force_operator: bool = False,
+) -> Node:
+    """Generate a Boolean subtree using Full or Grow."""
+
+    # Al livello massimo genera sempre un confronto
+    if depth == max_depth - 1:
+        return _generate_comparison(rng)
+
+    # Grow potrebbe generare un confronto anche prima del livello massimo
+    # La root è sempre un operatore logico, così si garantisce la profondità minima di 2
+    if method == "grow" and not force_operator:
+        if rng.random() < 0.5:
+            return _generate_comparison(rng)
+
+    operator = rng.choice(["AND", "OR", "NOT"])
+
+    if operator == "NOT":
+        children = [
+            _generate_boolean_subtree(
+                depth + 1,
+                max_depth,
+                method,
+                rng,
+            )
+        ]
+    else:
+        children = [
+            _generate_boolean_subtree(
+                depth + 1,
+                max_depth,
+                method,
+                rng,
+            ),
+            _generate_boolean_subtree(
+                depth + 1,
+                max_depth,
+                method,
+                rng,
+            ),
+        ]
+
+    return Node(
+        node_type="boolean",
+        value=operator,
+        children=children,
+    )
+
+
+def generate_random_tree(
+    method: str,
+    max_depth: int,
+    seed: int | None = None,
+) -> Node:
+    """Generate a random, strongly typed Boolean expression tree."""
+
+    if method not in ("full", "grow"):
+        raise ValueError("Method must be 'full' or 'grow'.")
+
+    if max_depth < 2:
+        raise ValueError("Maximum depth must be at least 2.")
+
+    rng = random.Random(seed)
+
+    return _generate_boolean_subtree(
+        depth=0,
+        max_depth=max_depth,
+        method=method,
+        rng=rng,
+        force_operator=True,
+    )
