@@ -1,0 +1,178 @@
+{
+    "test_seeds": [
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210
+    ],
+    "baseline_rule": "n < 22",
+    "gp_rule": "(((((n == 17) OR (n >= 8)) AND (n >= 22)) AND ((n < 12) OR (n >= 11))) OR (NOT ((n > 20) AND ((n <= 22) OR (n >= 11)))))",
+    "baseline": {
+        "mean_fitness": 0.7615516552166826,
+        "fitness_std": 0.004954931006656764,
+        "mean_air_density": 0.5583087367178277,
+        "mean_connectivity": 0.9993646381569998,
+        "scenarios": [
+            {
+                "seed": 201,
+                "steps": 13,
+                "air_density": 0.5591794569067297,
+                "connectivity": 0.9997360781208762,
+                "fitness": 0.7607794104076918
+            },
+            {
+                "seed": 202,
+                "steps": 15,
+                "air_density": 0.5603600944510035,
+                "connectivity": 0.9994732683697656,
+                "fitness": 0.7592724245064266
+            },
+            {
+                "seed": 203,
+                "steps": 15,
+                "air_density": 0.5582939787485242,
+                "connectivity": 0.9994713190589479,
+                "fitness": 0.761632530008484
+            },
+            {
+                "seed": 204,
+                "steps": 14,
+                "air_density": 0.564344746162928,
+                "connectivity": 0.9992154811715481,
+                "fitness": 0.7545638645167254
+            },
+            {
+                "seed": 205,
+                "steps": 15,
+                "air_density": 0.5541617473435655,
+                "connectivity": 0.9997336884154461,
+                "fitness": 0.7665125017994785
+            },
+            {
+                "seed": 206,
+                "steps": 14,
+                "air_density": 0.5540141676505312,
+                "connectivity": 0.9994672349493873,
+                "fitness": 0.7665212922261679
+            },
+            {
+                "seed": 207,
+                "steps": 12,
+                "air_density": 0.5535714285714286,
+                "connectivity": 0.9992002132764596,
+                "fitness": 0.7668670667413858
+            },
+            {
+                "seed": 208,
+                "steps": 18,
+                "air_density": 0.5520956316410862,
+                "connectivity": 0.9983961507618284,
+                "fitness": 0.7680712542958555
+            },
+            {
+                "seed": 209,
+                "steps": 15,
+                "air_density": 0.5640495867768595,
+                "connectivity": 0.9992150706436421,
+                "fitness": 0.7549009432126315
+            },
+            {
+                "seed": 210,
+                "steps": 15,
+                "air_density": 0.5630165289256198,
+                "connectivity": 0.999737876802097,
+                "fitness": 0.7563952644519784
+            }
+        ]
+    },
+    "gp": {
+        "mean_fitness": 0.8565550056702116,
+        "fitness_std": 0.005230839999167792,
+        "mean_air_density": 0.46677981109799294,
+        "mean_connectivity": 0.9833627448751012,
+        "scenarios": [
+            {
+                "seed": 201,
+                "steps": 19,
+                "air_density": 0.46738488783943327,
+                "connectivity": 0.9845279444269024,
+                "fitness": 0.8565626091253604
+            },
+            {
+                "seed": 202,
+                "steps": 19,
+                "air_density": 0.45661157024793386,
+                "connectivity": 0.9835164835164835,
+                "fitness": 0.8682680955408227
+            },
+            {
+                "seed": 203,
+                "steps": 20,
+                "air_density": 0.4716646989374262,
+                "connectivity": 0.9846683354192741,
+                "fitness": 0.8517556310373631
+            },
+            {
+                "seed": 204,
+                "steps": 19,
+                "air_density": 0.4632526564344746,
+                "connectivity": 0.9875756610385473,
+                "fitness": 0.8631137892694429
+            },
+            {
+                "seed": 205,
+                "steps": 20,
+                "air_density": 0.47107438016528924,
+                "connectivity": 0.9849624060150376,
+                "fitness": 0.8526067234201204
+            },
+            {
+                "seed": 206,
+                "steps": 19,
+                "air_density": 0.46812278630460447,
+                "connectivity": 0.9829760403530895,
+                "fitness": 0.8547881541494484
+            },
+            {
+                "seed": 207,
+                "steps": 20,
+                "air_density": 0.4650236127508855,
+                "connectivity": 0.9704855601396382,
+                "fitness": 0.8508357786541996
+            },
+            {
+                "seed": 208,
+                "steps": 20,
+                "air_density": 0.46886068476977566,
+                "connectivity": 0.9905571293673276,
+                "fitness": 0.8584934950263672
+            },
+            {
+                "seed": 209,
+                "steps": 20,
+                "air_density": 0.46797520661157027,
+                "connectivity": 0.9854935351624093,
+                "fitness": 0.8564673135413652
+            },
+            {
+                "seed": 210,
+                "steps": 19,
+                "air_density": 0.467827626918536,
+                "connectivity": 0.9788643533123028,
+                "fitness": 0.8526584669376263
+            }
+        ]
+    },
+    "comparison": {
+        "mean_fitness_difference_gp_minus_baseline": 0.09500335045352908,
+        "scenarios_won_by_gp": 10,
+        "scenarios_won_by_baseline": 0,
+        "scenarios_tied": 0
+    }
+}
