@@ -5,7 +5,8 @@ from src.evolution import (
     subtree_crossover,
     get_tree_depth,
     clone_tree,
-    subtree_mutation
+    subtree_mutation,
+    create_next_generation
 )
 from src.gp_representation import (
     Node,
@@ -281,4 +282,122 @@ def test_mutation_rejects_invalid_max_depth():
             individual,
             random.Random(42),
             max_depth=0,
+        )
+
+
+# ------------------ TEST SULLA NUOVA GENERAZIONE ------------------
+
+def test_next_generation_preserves_population_size():
+    population = generate_initial_population(seed=10)
+    fitness_scores = [i / 30 for i in range(30)]
+
+    new_population = create_next_generation(
+        population,
+        fitness_scores,
+        random.Random(42),
+    )
+
+    assert len(new_population) == len(population)
+
+
+def test_next_generation_preserves_elites():
+    population = generate_initial_population(seed=10)
+    fitness_scores = [i / 30 for i in range(30)]
+
+    new_population = create_next_generation(
+        population,
+        fitness_scores,
+        random.Random(42),
+        elite_count=2,
+    )
+
+    best_indices = sorted(
+        range(len(population)),
+        key=lambda index: fitness_scores[index],
+        reverse=True,
+    )[:2]
+
+    for elite_index in best_indices:
+        assert population[elite_index] in new_population
+
+        # L'elite dev'essere una copia indipendente
+        assert all(
+            individual is not population[elite_index]
+            for individual in new_population
+        )
+
+
+def test_next_generation_contains_only_valid_trees():
+    population = generate_initial_population(seed=10)
+    fitness_scores = [i / 30 for i in range(30)]
+
+    new_population = create_next_generation(
+        population,
+        fitness_scores,
+        random.Random(42),
+    )
+
+    assert all(validate_tree(tree) for tree in new_population)
+
+
+def test_next_generation_respects_maximum_depth():
+    population = generate_initial_population(seed=10)
+    fitness_scores = [i / 30 for i in range(30)]
+
+    new_population = create_next_generation(
+        population,
+        fitness_scores,
+        random.Random(42),
+        max_depth=5,
+    )
+
+    assert all(
+        get_tree_depth(tree) <= 5
+        for tree in new_population
+    )
+
+
+def test_next_generation_is_reproducible():
+    population = generate_initial_population(seed=10)
+    fitness_scores = [i / 30 for i in range(30)]
+
+    generation_a = create_next_generation(
+        population,
+        fitness_scores,
+        random.Random(42),
+    )
+
+    generation_b = create_next_generation(
+        population,
+        fitness_scores,
+        random.Random(42),
+    )
+
+    assert generation_a == generation_b
+
+
+def test_next_generation_with_one_remaining_slot():
+    population = generate_initial_population(seed=10)[:3]
+    fitness_scores = [0.2, 0.5, 0.9]
+
+    new_population = create_next_generation(
+        population,
+        fitness_scores,
+        random.Random(42),
+        elite_count=2,
+        crossover_probability=1.0,
+    )
+
+    assert len(new_population) == 3
+    assert all(validate_tree(tree) for tree in new_population)
+
+
+def test_next_generation_rejects_mismatched_fitness():
+    population = generate_initial_population(seed=10)
+
+    with pytest.raises(ValueError):
+        create_next_generation(
+            population,
+            [],
+            random.Random(42),
         )

@@ -359,3 +359,98 @@ def subtree_mutation(
 
     # Nessuna mutazione valida => ritorna copia dell'individuo originale
     return clone_tree(individual)
+
+
+def create_next_generation(
+    population: list[Node],
+    fitness_scores: list[float],
+    rng: random.Random,
+    elite_count: int = 2,
+    crossover_probability: float = 0.7,
+    max_depth: int = 5,
+    tournament_size: int = 3,
+) -> list[Node]:
+    """Create a new generation using elitism, crossover and mutation."""
+
+    if not population:
+        raise ValueError("Population must not be empty.")
+
+    if len(population) != len(fitness_scores):
+        raise ValueError(
+            "Population and fitness scores must have the same length."
+        )
+
+    if not 0 <= elite_count <= len(population):
+        raise ValueError("Invalid elite count.")
+
+    if not 0.0 <= crossover_probability <= 1.0:
+        raise ValueError("Crossover probability must be between 0 and 1.")
+
+    if max_depth < 1:
+        raise ValueError("Maximum depth must be at least 1.")
+
+    if tournament_size < 1:
+        raise ValueError("Tournament size must be at least 1.")
+
+    # Identifica i migliori individui (elitismo)
+    ranked_indices = sorted(
+        range(len(population)),
+        key=lambda index: fitness_scores[index],
+        reverse=True,
+    )
+
+    # Copia i migliori senza modificarli
+    new_population = [
+        clone_tree(population[index])
+        for index in ranked_indices[:elite_count]
+    ]
+
+    # Riempi i posti rimanenti con crossover e mutation: la popolazione deve rimanere sempre pari a 30
+    # se crossover: riempi fino a due posti
+    # se mutation: riempi un solo posto
+    while len(new_population) < len(population):
+
+        if rng.random() < crossover_probability:
+            parent_a = select_parent(
+                population,
+                fitness_scores,
+                rng,
+                tournament_size,
+            )
+
+            parent_b = select_parent(
+                population,
+                fitness_scores,
+                rng,
+                tournament_size,
+            )
+
+            child_a, child_b = subtree_crossover(
+                parent_a,
+                parent_b,
+                rng,
+                max_depth=max_depth,
+            )
+
+            new_population.append(child_a)
+
+            if len(new_population) < len(population):
+                new_population.append(child_b)
+
+        else:
+            parent = select_parent(
+                population,
+                fitness_scores,
+                rng,
+                tournament_size,
+            )
+
+            child = subtree_mutation(
+                parent,
+                rng,
+                max_depth=max_depth,
+            )
+
+            new_population.append(child)
+
+    return new_population
