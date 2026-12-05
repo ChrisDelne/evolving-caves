@@ -1,0 +1,119 @@
+
+from src.evolution import generate_initial_population
+from src.gp_representation import Node, validate_tree
+
+import random
+import pytest
+from src.evolution import select_parent
+
+#------------------ TEST SULLA POPOLAZIONE INIZIALE ------------------
+
+#Funzione ausiliaria
+def get_tree_depth(node: Node) -> int:
+    """Return the maximum depth of a tree, measured in edges."""
+
+    if not node.children:
+        return 0
+
+    return 1 + max(get_tree_depth(child) for child in node.children)
+
+
+def test_initial_population_has_30_individuals():
+    population = generate_initial_population(seed=42)
+
+    assert len(population) == 30
+
+
+def test_initial_population_is_reproducible():
+    population_a = generate_initial_population(seed=42)
+    population_b = generate_initial_population(seed=42)
+
+    assert population_a == population_b
+
+
+def test_all_population_trees_are_valid():
+    population = generate_initial_population(seed=42)
+
+    assert all(validate_tree(tree) for tree in population)
+
+
+def test_population_respects_depth_limits():
+    population = generate_initial_population(seed=42)
+
+    depths = [get_tree_depth(tree) for tree in population]
+
+    assert all(2 <= depth <= 5 for depth in depths)
+    assert {2, 3, 4, 5}.issubset(set(depths))
+
+
+#------------------ TEST SULLA SELEZIONE DEI GENITORI ------------------
+
+def test_tournament_selection_returns_best_sampled_candidate():
+    population = [
+        Node("boolean", "<", [Node("numeric", "n", []), Node("numeric", 5, [])]),
+        Node("boolean", "<", [Node("numeric", "n", []), Node("numeric", 10, [])]),
+        Node("boolean", "<", [Node("numeric", "n", []), Node("numeric", 15, [])]),
+        Node("boolean", "<", [Node("numeric", "n", []), Node("numeric", 20, [])]),
+    ]
+
+    fitness_scores = [0.2, 0.8, 0.5, 0.9]
+
+    # Riproduce lo stesso torneo casuale
+    expected_rng = random.Random(42)
+    candidates = [
+        expected_rng.randrange(len(population))
+        for _ in range(3)
+    ]
+    expected_index = max(
+        candidates,
+        key=lambda index: fitness_scores[index],
+    )
+
+    selected = select_parent(
+        population,
+        fitness_scores,
+        rng=random.Random(42),
+        tournament_size=3,
+    )
+
+    assert selected == population[expected_index]
+
+
+def test_tournament_selection_with_one_individual():
+    individual = Node(
+        "boolean",
+        "<",
+        [Node("numeric", "n", []), Node("numeric", 10, [])],
+    )
+
+    selected = select_parent(
+        [individual],
+        [0.8],
+        rng=random.Random(42),
+        tournament_size=3,
+    )
+
+    assert selected == individual
+
+
+def test_tournament_selection_rejects_empty_population():
+    with pytest.raises(ValueError):
+        select_parent([], [], random.Random(42))
+
+
+def test_tournament_selection_rejects_mismatched_lengths():
+    population = [
+        Node("boolean", "<", [Node("numeric", "n", []), Node("numeric", 10, [])])
+    ]
+
+    with pytest.raises(ValueError):
+        select_parent(population, [], random.Random(42))
+
+
+def test_tournament_selection_rejects_invalid_tournament_size():
+    population = [
+        Node("boolean", "<", [Node("numeric", "n", []), Node("numeric", 10, [])])
+    ]
+
+    with pytest.raises(ValueError):
+        select_parent(population, [0.8], random.Random(42), tournament_size=0)
