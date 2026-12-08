@@ -77,6 +77,7 @@
 8. Considerazioni finali e completamento del progetto  
     - [x] Definire e documentare l'architettura e le scelte implementative
     - [x] Analizzare i punti di forza, i limiti e le possibili estensioni del progetto
+    - [ ] Creare file di configurazione centralizzato e loader per ridurre configurazioni ridondanti e migliorare trasparenza
     - [ ] Organizzare file, cartelle e documenti
     - [ ] Completare il README con descrizione e istruzioni di esecuzione
     - [x] Documentare i risultati sperimentali, includendo anche quelli negativi e i limiti
