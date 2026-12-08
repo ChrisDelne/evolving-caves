@@ -1,0 +1,233 @@
+{
+    "test_seeds": [
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210
+    ],
+    "baseline_rule": "n < 22",
+    "gp_rule": "(((((n == 17) OR (n >= 8)) AND (n >= 22)) AND ((n < 12) OR (n >= 11))) OR (NOT ((n > 20) AND ((n <= 22) OR (n >= 11)))))",
+    "baseline": {
+        "mean_num_components": 3,
+        "std_num_components": 0.7745966692414834,
+        "mean_largest_component": 3780.7,
+        "std_largest_component": 30.252437918290155,
+        "mean_largest_component_ratio": 0.9993646381569998,
+        "std_largest_component_ratio": 0.00038168074215232616,
+        "mean_num_endpoints": 0.5,
+        "std_num_endpoints": 0.5,
+        "mean_num_junctions": 13.9,
+        "std_num_junctions": 4.678675026115834,
+        "mean_steps": 14.6,
+        "scenarios": [
+            {
+                "seed": 201,
+                "steps": 13,
+                "num_components": 2,
+                "largest_component": 3788,
+                "largest_component_ratio": 0.9997360781208762,
+                "num_endpoints": 0,
+                "num_junctions": 8
+            },
+            {
+                "seed": 202,
+                "steps": 15,
+                "num_components": 3,
+                "largest_component": 3795,
+                "largest_component_ratio": 0.9994732683697656,
+                "num_endpoints": 0,
+                "num_junctions": 9
+            },
+            {
+                "seed": 203,
+                "steps": 15,
+                "num_components": 3,
+                "largest_component": 3781,
+                "largest_component_ratio": 0.9994713190589479,
+                "num_endpoints": 1,
+                "num_junctions": 10
+            },
+            {
+                "seed": 204,
+                "steps": 14,
+                "num_components": 3,
+                "largest_component": 3821,
+                "largest_component_ratio": 0.9992154811715481,
+                "num_endpoints": 0,
+                "num_junctions": 22
+            },
+            {
+                "seed": 205,
+                "steps": 15,
+                "num_components": 2,
+                "largest_component": 3754,
+                "largest_component_ratio": 0.9997336884154461,
+                "num_endpoints": 1,
+                "num_junctions": 18
+            },
+            {
+                "seed": 206,
+                "steps": 14,
+                "num_components": 3,
+                "largest_component": 3752,
+                "largest_component_ratio": 0.9994672349493873,
+                "num_endpoints": 1,
+                "num_junctions": 12
+            },
+            {
+                "seed": 207,
+                "steps": 12,
+                "num_components": 4,
+                "largest_component": 3748,
+                "largest_component_ratio": 0.9992002132764596,
+                "num_endpoints": 1,
+                "num_junctions": 11
+            },
+            {
+                "seed": 208,
+                "steps": 18,
+                "num_components": 4,
+                "largest_component": 3735,
+                "largest_component_ratio": 0.9983961507618284,
+                "num_endpoints": 1,
+                "num_junctions": 20
+            },
+            {
+                "seed": 209,
+                "steps": 15,
+                "num_components": 4,
+                "largest_component": 3819,
+                "largest_component_ratio": 0.9992150706436421,
+                "num_endpoints": 0,
+                "num_junctions": 17
+            },
+            {
+                "seed": 210,
+                "steps": 15,
+                "num_components": 2,
+                "largest_component": 3814,
+                "largest_component_ratio": 0.999737876802097,
+                "num_endpoints": 0,
+                "num_junctions": 12
+            }
+        ]
+    },
+    "gp": {
+        "mean_num_components": 34.9,
+        "std_num_components": 7.2725511342306834,
+        "mean_largest_component": 3110.3,
+        "std_largest_component": 34.041298447620946,
+        "mean_largest_component_ratio": 0.9833627448751012,
+        "std_largest_component_ratio": 0.005156547874485131,
+        "mean_num_endpoints": 1.1,
+        "std_num_endpoints": 0.9433981132056604,
+        "mean_num_junctions": 6.5,
+        "std_num_junctions": 1.91049731745428,
+        "mean_steps": 19.5,
+        "scenarios": [
+            {
+                "seed": 201,
+                "steps": 19,
+                "num_components": 34,
+                "largest_component": 3118,
+                "largest_component_ratio": 0.9845279444269024,
+                "num_endpoints": 0,
+                "num_junctions": 8
+            },
+            {
+                "seed": 202,
+                "steps": 19,
+                "num_components": 31,
+                "largest_component": 3043,
+                "largest_component_ratio": 0.9835164835164835,
+                "num_endpoints": 2,
+                "num_junctions": 7
+            },
+            {
+                "seed": 203,
+                "steps": 20,
+                "num_components": 37,
+                "largest_component": 3147,
+                "largest_component_ratio": 0.9846683354192741,
+                "num_endpoints": 1,
+                "num_junctions": 4
+            },
+            {
+                "seed": 204,
+                "steps": 19,
+                "num_components": 35,
+                "largest_component": 3100,
+                "largest_component_ratio": 0.9875756610385473,
+                "num_endpoints": 2,
+                "num_junctions": 10
+            },
+            {
+                "seed": 205,
+                "steps": 20,
+                "num_components": 38,
+                "largest_component": 3144,
+                "largest_component_ratio": 0.9849624060150376,
+                "num_endpoints": 1,
+                "num_junctions": 5
+            },
+            {
+                "seed": 206,
+                "steps": 19,
+                "num_components": 48,
+                "largest_component": 3118,
+                "largest_component_ratio": 0.9829760403530895,
+                "num_endpoints": 1,
+                "num_junctions": 6
+            },
+            {
+                "seed": 207,
+                "steps": 20,
+                "num_components": 45,
+                "largest_component": 3058,
+                "largest_component_ratio": 0.9704855601396382,
+                "num_endpoints": 0,
+                "num_junctions": 8
+            },
+            {
+                "seed": 208,
+                "steps": 20,
+                "num_components": 24,
+                "largest_component": 3147,
+                "largest_component_ratio": 0.9905571293673276,
+                "num_endpoints": 0,
+                "num_junctions": 5
+            },
+            {
+                "seed": 209,
+                "steps": 20,
+                "num_components": 32,
+                "largest_component": 3125,
+                "largest_component_ratio": 0.9854935351624093,
+                "num_endpoints": 3,
+                "num_junctions": 4
+            },
+            {
+                "seed": 210,
+                "steps": 19,
+                "num_components": 25,
+                "largest_component": 3103,
+                "largest_component_ratio": 0.9788643533123028,
+                "num_endpoints": 1,
+                "num_junctions": 8
+            }
+        ]
+    },
+    "comparison": {
+        "mean_num_components_difference": 31.9,
+        "mean_largest_component_difference": -670.4,
+        "mean_largest_component_ratio_difference": -0.016001893281898594,
+        "mean_num_endpoints_difference": 0.6,
+        "mean_num_junctions_difference": -7.4
+    }
+}
