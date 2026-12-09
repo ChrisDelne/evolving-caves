@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from experiments.analyze_robustness import (
+from experiments.compare_gp_with_baseline import (
     calculate_statistics,
     calculate_paired_comparison,
     extract_paired_fitness,
@@ -22,6 +22,12 @@ def test_calculate_statistics():
     assert result["coefficient_of_variation"] == pytest.approx(
         np.std(values) / np.mean(values)
     )
+
+
+def test_calculate_statistics_marks_zero_mean_cv_undefined():
+    result = calculate_statistics(np.array([0.0, 0.0]))
+
+    assert result["coefficient_of_variation"] is None
 
 
 # ---------------- ESITI DEI CONFRONTI BASELINE/GP ----------------

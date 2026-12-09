@@ -1,4 +1,6 @@
 
+"""Research question: can GP evolve a rule with high training fitness?"""
+
 import csv
 import json
 

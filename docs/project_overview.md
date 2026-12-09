@@ -87,6 +87,8 @@ I parametri condivisi degli esperimenti sono raccolti in `configs/default.toml` 
 
 I principali parametri dell'algoritmo sono:
 
+I valori riportati corrispondono alla configurazione predefinita in `configs/default.toml`, usata anche nello snapshot del run corrente.
+
 | Parametro                       | Valore               |
 | ------------------------------- | -------------------- |
 | Dimensione popolazione          | 30 individui         |
@@ -175,7 +177,7 @@ La deviazione standard non entra direttamente nella funzione di fitness.
 
 ## **1. Risultato dell'evoluzione**
 
-La migliore regola individuata durante l'evoluzione è stata trovata alla generazione 6.
+La migliore regola individuata durante l'evoluzione è stata trovata alla generazione 2.
 
 Il suo punteggio medio sui cinque scenari di training è:
 
@@ -188,10 +190,10 @@ $$\sigma_{\text{training}}=0.00629$$
 La regola evoluta è rappresentata dall'albero:
 
 ```text
-(((((n == 17) OR (n >= 8)) AND (n >= 22)) AND ((n < 12) OR (n >= 11))) OR (NOT ((n > 20) AND ((n <= 22) OR (n >= 11)))))
+(NOT ((n <= 22) AND (n == 21)))
 ```
 
-L'espressione appare complessa, ma la sua analisi funzionale rivela un comportamento molto più semplice.
+L'espressione contiene condizioni ridondanti; la sua analisi funzionale rivela un comportamento più semplice.
 
 La funzione è equivalente a:
 
@@ -203,10 +205,10 @@ Questa equivalenza è stata verificata valutando la regola su tutti i 25 possibi
 
 L'albero originale presenta:
 
-- profondità: 5;
-- numero di nodi: 32.
+- profondità: 3;
+- numero di nodi: 8.
 
-Questo evidenzia una differenza tra complessità sintattica e complessità funzionale: un albero relativamente grande può rappresentare una funzione molto semplice.
+Anche in questo caso la forma sintattica contiene condizioni ridondanti rispetto alla funzione equivalente, ma l'albero non è particolarmente grande.
 
 ## **2. Valutazione su scenari non utilizzati durante il training**
 
@@ -403,7 +405,7 @@ Questi sono sufficienti per una prima analisi sperimentale, ma non permettono di
 
 Un campione più ampio potrebbe evidenziare comportamenti differenti, soprattutto in presenza di seed iniziali distribuiti in modo diverso.
 
-Inoltre, l'esperimento non considera una grande varietà di configurazioni iniziali: il numero di seed è sempre cinque e la loro distanza minima è fissata a (minimo) tre.
+Inoltre, l'esperimento non considera una grande varietà di configurazioni iniziali: il numero di seed è cinque e la loro distanza minima è tre nella configurazione predefinita.
 
 Di conseguenza, la generalizzazione osservata riguarda principalmente nuove posizioni dei seed, mantenendo invariati gli altri parametri.
 
@@ -484,11 +486,11 @@ Ne deriva che la regola evoluta $g(n)$ non coincide con l'intera funzione $f(s,n
 
 ## **7. Complessità dell'albero e ridondanza espressiva**
 
-La regola migliore presenta 32 nodi e profondità 5, ma è funzionalmente equivalente a:
+La regola migliore di questo run presenta 8 nodi e profondità 3, ma è funzionalmente equivalente a:
 
 $$g(n)=(n\ne21)$$
 
-Questo evidenzia un problema di *bloat* nella Genetic Programming: gli alberi possono diventare strutturalmente complessi senza rappresentare funzioni altrettanto complesse.
+Questo run non mostra un caso marcato di *bloat*, ma l'equivalenza evidenzia come alberi sintatticamente diversi possano rappresentare la stessa funzione.
 
 L'implementazione attuale limita la profondità, ma non introduce una penalizzazione diretta della dimensione dell'albero.
 
@@ -581,7 +583,7 @@ In questo modo, tra due regole con prestazioni simili, verrebbe favorita quella 
 
 Un'alternativa sarebbe utilizzare la dimensione dell'albero come secondo obiettivo di un algoritmo multi-obiettivo.
 
-Nel caso attuale, la regola equivalente a $n\ne21$ sarebbe un esempio ideale per studiare l'effetto di questa penalizzazione.
+La regola corrente è già relativamente piccola, ma potrebbe comunque essere rappresentata in forma più semplice, ad esempio come $n\ne21$.
 
 ## **3. Ampliare la grammatica del GP**
 
@@ -714,9 +716,9 @@ Non esiste quindi una regola migliore in assoluto: esiste una regola migliore ri
 
 **4: la complessità sintattica della soluzione non coincide necessariamente con la sua complessità funzionale.**
 
-La regola evoluta è rappresentata da un albero di 32 nodi, ma è equivalente a una condizione molto semplice.
+La regola evoluta è rappresentata da un albero di 8 nodi, ma è equivalente a una condizione più semplice.
 
-Questo mostra sia la capacità della GP di trovare soluzioni non progettate manualmente, sia l'importanza di considerare la semplicità delle espressioni durante l'evoluzione.
+Questo mostra sia la capacità della GP di trovare soluzioni non progettate manualmente, sia l'utilità di considerare la semplicità delle espressioni durante l'evoluzione.
 
 **5: densità e connettività non sono sufficienti a descrivere completamente la qualità morfologica di una grotta.**
 

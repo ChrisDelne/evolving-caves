@@ -1,6 +1,7 @@
 # `src/`  
 
 Contiene tutti gli script principali del progetto, riguardanti la struttura e le scelte progettuali. Definisce CA, GP, fitness, processo evolutivo e visualizzazione.
+I valori numerici descritti di seguito corrispondono alla configurazione predefinita. I parametri configurabili si modificano in `configs/default.toml`; le scelte del modello non esposte nel file sono indicate nei relativi commenti.
 
 ## `initialization.py`
 
@@ -131,7 +132,9 @@ Le visualizzazioni vengono mostrate a schermo e non salvate automaticamente come
 
 La cartella contiene gli script utilizzati per eseguire le diverse fasi sperimentali e rispondere alle domande di studio. Gli script coordinano i moduli di `src/`, ma non ne sostituiscono le responsabilità.
 
-## `configs/default.toml` e `config.py`
+## Configurazione degli esperimenti
+
+### `configs/default.toml`, `config.py` e `rules.py`
 
 `configs/default.toml` raccoglie i parametri condivisi degli esperimenti: dimensioni della griglia, seed, limite di iterazioni, parametri del GP, pesi e target della fitness, baseline e directory dei risultati.
 
@@ -139,17 +142,17 @@ La cartella contiene gli script utilizzati per eseguire le diverse fasi sperimen
 
 `experiments/rules.py` fornisce la regola baseline configurabile e la sua rappresentazione testuale, condivise dagli script di valutazione e analisi.
 
-## `baseline.py`
+## `baseline_demo.py`
 
-Esegue simulazioni del CA utilizzando una regola di riferimento definita manualmente: $n<22$.
+Mostra un esempio visivo del CA usando la regola baseline predefinita $n<22$.
 
-Lo script utilizza uno scenario iniziale (seed 42), riporta il numero di iterazioni e la densità d'aria e visualizza la grotta generata. Serve a verificare il funzionamento del CA e a mostrare un risultato di riferimento rispetto al quale valutare se il GP apporti un miglioramento con una regola più articolata.
+Utilizza lo scenario indicato da `visualization.seed` (201 nella configurazione predefinita), stampa alcune metriche e apre una visualizzazione. È una demo facoltativa, non un confronto statistico.
 
-## `evaluate_baseline.py`
+## `evaluate_baseline_training.py`
 
-Valuta la regola manuale della baseline sui 5 scenari di training (seed 101-105), gli stessi utilizzati per valutare gli individui durante l'evoluzione.
+Valuta la baseline sui seed di training (101-105 nella configurazione predefinita), gli stessi usati durante l'evoluzione. È un controllo facoltativo: il confronto principale con GP viene eseguito sui seed di test.
 
-Per ogni scenario stampa densità d'aria, connettività e fitness; al termine riporta la fitness media e la deviazione standard sui cinque scenari. I risultati vengono stampati a console e non salvati su file.
+Per ogni scenario stampa densità d'aria, connettività e fitness; al termine riporta media e deviazione standard. Ogni scenario viene simulato una sola volta. I risultati vengono stampati a console e non salvati su file.
 
 La connettività va interpretata come segue:
 - Connessione vicina a 0: la componente d'aria più grande è piccola rispetto alla totalità del volume scavato.
@@ -159,53 +162,27 @@ La connettività va interpretata come segue:
 
 Avvia il processo evolutivo utilizzando le configurazioni di training e i parametri definiti per il GP. Rappresenta il punto d'ingresso per l'esecuzione dell'esperimento evolutivo.
 
-Registra i risultati delle generazioni e individua le migliori regole evolute, salvando i risultati dell'esecuzione. Al termine salva il miglior individuo in un file JSON, pronto per essere caricato dagli script di valutazione e analisi.
+Stampa un riepilogo conciso per generazione e registra lo storico completo in `evolution_history.csv`. Al termine salva il miglior individuo e la configurazione del run, pronti per essere utilizzati dagli script di valutazione e analisi.
 
-## `evaluate.py`
+## `compare_gp_with_baseline.py`
 
-Valuta la migliore regola evoluta su 10 configurazioni iniziali indipendenti da quelle utilizzate durante l'evoluzione (seed 201-210).
+Risponde con un'unica valutazione a due domande: come si comporta la regola GP sui seed di test indipendenti dal training (201-210 nella configurazione predefinita) e come si confronta con la baseline sugli stessi scenari?
 
-Serve a stimare la capacità di generalizzazione della regola: il suo comportamento viene misurato su scenari non utilizzati durante il training. I risultati di test permettono quindi di verificare se le prestazioni osservate durante l'evoluzione si mantengono anche su configurazioni iniziali indipendenti.
+Ogni griglia iniziale viene generata una volta e valutata con entrambe le regole. In questo modo la valutazione della generalizzazione e il confronto appaiato condividono le stesse simulazioni GP, senza ricalcolarle in due script distinti.
 
-## `compare_baseline.py`
-
-Confronta la regola evoluta dal GP con la regola manuale della baseline sulle stesse 10 configurazioni di test.
-
-Serve a effettuare un confronto diretto e appaiato: entrambe le regole vengono valutate sugli stessi scenari iniziali, così che le differenze osservate siano attribuibili più direttamente alle regole e non alla casualità delle configurazioni.
-
-## `visualize_comparison.py`
-
-Produce visualizzazioni comparative delle grotte generate dalla baseline e dalla regola evoluta, facilitando l'ispezione qualitativa delle differenze tra i due risultati.
+Lo script salva i risultati dettagliati GP in `test_results.json`, il confronto appaiato in `baseline_comparison.json` e le statistiche descrittive di variabilità in `robustness_analysis.json`.
 
 ## `analyze_morphology.py`
 
-Analizza e confronta le caratteristiche morfologiche delle grotte generate dalla baseline e dal GP, utilizzando le misure fornite da `morphology.py`.
+Confronta le caratteristiche morfologiche delle grotte generate dalla baseline e dal GP, usando le misure di `morphology.py`. È un'analisi descrittiva separata dalla fitness e produce `morphology_analysis.json`.
 
-Le misure sono utilizzate a scopo descrittivo: aiutano a interpretare le strutture ottenute, ma non modificano la fitness né il processo evolutivo.
+## `interpret_evolved_rule.py`
 
-## `analyze_robustness.py`
+Aiuta a interpretare la regola salvata in `best_tree.json`, mostrando profondità, numero di nodi e tabella di verità rispetto alla baseline. Non esegue un nuovo test di prestazione.
 
-Analizza la variabilità delle prestazioni sui 10 scenari di test indipendenti.
+## `visualize_comparison.py`
 
-Riassume, tra gli altri aspetti:
-- fitness media, deviazione standard, minimo e massimo;
-- coefficiente di variazione;
-- differenze appaiate tra GP e baseline;
-- numero di scenari in cui ciascun metodo ottiene la fitness maggiore.
-
-L'analisi descrive la stabilità dei risultati rispetto agli scenari considerati; non costituisce una dimostrazione di generalizzazione universale.
-
-## `analyze_rule.py`
-
-Analizza la struttura e il comportamento della migliore regola evoluta.
-
-In particolare:
-- calcola profondità e numero di nodi dell'albero;
-- valuta la regola per tutti i valori ammessi di \(n\), producendo la relativa tabella di verità;
-- conta i casi in cui la regola mantiene la roccia o scava;
-- permette di confrontare il comportamento effettivo della regola con quello della baseline.
-
-Questo script consente di distinguere la complessità sintattica dell'albero dalla funzione che esso implementa.
+Mostra le grotte baseline e GP sullo stesso scenario per un'ispezione qualitativa. La visualizzazione è facoltativa e non viene salvata automaticamente.
 
 # `results/`
 
@@ -223,7 +200,7 @@ I principali file prodotti dagli esperimenti sono:
 - *test_results.json* conserva i risultati dei test indipendenti.
 - *baseline_comparison.json* conserva i risultati del confronto sperimentale tra baseline e GP.
 - *morphology_analysis.json* conserva i risultati dell'analisi morfologica.
-- *robustness_analysis.json* conserva i risultati dell'analisi di robustezza.
+- *robustness_analysis.json* conserva le statistiche descrittive di variabilità prodotte insieme al confronto; non costituisce una prova di robustezza universale.
 - *experiment_config.json* documenta le configurazioni utilizzate nell'esperimento.
 
 
@@ -233,13 +210,12 @@ L'implementazione deve rispettare i seguenti principi:
 
 - **Single Responsibility:** ogni modulo deve avere una responsabilità chiara.
 - **Semplicità:** evitare astrazioni e classi non necessarie.
-- **Type hints:** le funzioni devono dichiarare i tipi dei parametri e il tipo restituito.
 - **Riproducibilità:** gli esperimenti devono poter essere ripetuti utilizzando gli stessi seed casuali.
 - **Separazione delle responsabilità:** il CA non deve conoscere il GP; il GP non deve implementare direttamente il CA.
 - **Efficienza:** utilizzare NumPy per le operazioni sulle griglie tridimensionali.
 - **Verificabilità:** i componenti principali devono poter essere testati indipendentemente.
 
-# 6. Flusso generale del sistema
+# Flusso generale del sistema
 
 Il processo completo segue questo flusso:
 

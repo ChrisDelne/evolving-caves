@@ -526,8 +526,34 @@ def test_run_evolution_returns_best_individual_and_history():
 
     assert validate_tree(best_individual)
     assert len(history) == 2
-    assert 0.0 <= history[-1]["best_fitness"] <= 1.0
+    assert 0.0 <= float(history[-1]["best_fitness"]) <= 1.0
     assert isinstance(history[-1]["best_rule"], str)
+
+
+def test_run_evolution_prints_compact_generation_summaries(capsys):
+    population = [
+        generate_random_tree("full", 2, seed=10),
+        generate_random_tree("grow", 2, seed=20),
+    ]
+    initial_grids = [generate_initial_grid(seed=101)]
+
+    run_evolution(
+        population,
+        initial_grids,
+        generations=2,
+        seed=42,
+        max_steps=3,
+        elite_count=1,
+    )
+
+    output = capsys.readouterr().out.splitlines()
+    generation_summaries = [
+        line for line in output if line.startswith("Generation ")
+    ]
+
+    assert len(generation_summaries) == 2
+    assert all("overall best" in line for line in generation_summaries)
+    assert not any("Individual " in line for line in output)
 
 
 def test_run_evolution_is_reproducible():

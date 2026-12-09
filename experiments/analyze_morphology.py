@@ -1,4 +1,6 @@
 
+"""Compare morphology metrics separately from the fitness objective."""
+
 import json
 import statistics
 from typing import Callable

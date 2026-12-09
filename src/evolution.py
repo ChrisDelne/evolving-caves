@@ -552,14 +552,10 @@ def run_evolution(
     history: list[dict[str, int | float | str]] = []
 
     for generation in range(1, generations + 1):
-
-        print(f"\n========== GENERATION {generation} ==========")
-
         fitness_scores, fitness_stds = evaluate_population(
             population,
             initial_grids,
             max_steps=max_steps,
-            verbose=True,
             air_density_target=air_density_target,
             density_weight=density_weight,
             connectivity_weight=connectivity_weight,
@@ -577,12 +573,6 @@ def run_evolution(
         generation_best_individual = population[best_index]
         generation_best_rule = tree_to_string(generation_best_individual)
 
-        print("\n--- Generation summary ---")
-        print(f"Best rule: {generation_best_rule}")
-        print(f"Best fitness: {generation_best:.4f}")
-        print(f"Mean fitness: {generation_mean:.4f}")
-        print(f"Best rule scenario std: {generation_best_std:.4f}")
-
         history.append(
             {
                 "generation": generation,
@@ -594,9 +584,20 @@ def run_evolution(
         )
 
         # Mantieni una copia del milgior individuo trovato finora
-        if generation_best > best_fitness:
+        is_new_best = generation_best > best_fitness
+        if is_new_best:
             best_fitness = generation_best
             best_individual = clone_tree(generation_best_individual)
+
+        new_best_label = " (new overall best)" if is_new_best else ""
+        print(
+            f"Generation {generation:02d}/{generations} | "
+            f"best {generation_best:.4f} | "
+            f"mean {generation_mean:.4f} | "
+            f"best scenario std {generation_best_std:.4f} | "
+            f"overall best {best_fitness:.4f}"
+            f"{new_best_label}"
+        )
 
         # Dopo l'ultima valutazione, nessuna nuova generazione
         if generation < generations:

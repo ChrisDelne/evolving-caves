@@ -23,7 +23,9 @@ evolving-caves/
 See the [project overview](docs/project_overview.md) for the experimental
 background, results, limitations and possible extensions. See
 [responsibilities](docs/responsibilities.md) for the responsibilities of the
-individual modules and experiment scripts.
+individual modules and experiment scripts. The
+[experiment guide](experiments/README.md) maps the scripts to the scientific
+questions they address.
 
 ## How it works
 
@@ -85,68 +87,27 @@ GP grammar and allowed operators are in `src/gp_representation.py`, and the
 6-neighbour air connectivity is in `src/metrics.py`. Output filenames and
 formats are defined by the corresponding scripts in `experiments/`.
 
-## Run the experiments
+## Preview the prepared rule
 
-Run commands from the repository root so that the project modules and
-`results/` paths resolve correctly.
-
-### Optional: run the single-scenario baseline
-
-This runs the manually defined rule `n < 22` on one initial grid (seed `42`),
-prints basic results and opens a visualization:
+The repository includes the best rule from the saved experiment. To see it
+without running the GP training, run this command from the repository root:
 
 ```bash
-uv run python -m experiments.baseline
-```
-
-To evaluate the baseline on the five training scenarios instead:
-
-```bash
-uv run python -m experiments.evaluate_baseline
-```
-
-### Evolve and evaluate a rule
-
-First run the evolutionary experiment. It generates the training scenarios,
-evolves the population and saves the best rule and run history:
-
-```bash
-uv run python -m experiments.run_evolution
-```
-
-Then evaluate the saved rule on the independent test scenarios:
-
-```bash
-uv run python -m experiments.evaluate
-```
-
-Compare the evolved rule with the baseline on the same test scenarios:
-
-```bash
-uv run python -m experiments.compare_baseline
-```
-
-### Further analysis and visualization
-
-These scripts use the saved best tree; robustness analysis also requires the
-comparison output from the previous step.
-
-```bash
-uv run python -m experiments.analyze_robustness
-uv run python -m experiments.analyze_morphology
-uv run python -m experiments.analyze_rule
 uv run python -m experiments.visualize_comparison
 ```
 
-The visualization scripts open Matplotlib windows. They display results rather
-than saving image files automatically.
+It opens an interactive comparison of the baseline and evolved rule on the
+same initial grid. For the full experimental workflow, analysis commands and
+the scientific questions each script addresses, see the
+[experiment guide](experiments/README.md).
 
 ## Results
 
 Experiment outputs are written to `results/evolution_run/`. The evolution run
 creates the best tree and readable rule, the generation history, and an
-experiment configuration snapshot. Evaluation and analysis scripts add test,
-comparison, morphology and robustness results to the same directory.
+experiment configuration snapshot. The test-set evaluation adds GP test
+metrics, a paired baseline comparison, and variability statistics.
+Morphological analysis adds its own results file.
 
 The scripts use fixed output paths, so rerunning an experiment can overwrite
 previous results. Copy or archive a run's output directory first if you need to

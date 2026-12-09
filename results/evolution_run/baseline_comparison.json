@@ -24,70 +24,100 @@
                 "steps": 13,
                 "air_density": 0.5591794569067297,
                 "connectivity": 0.9997360781208762,
-                "fitness": 0.7607794104076918
+                "fitness": 0.7607794104076918,
+                "components": 2,
+                "largest_component": 3788,
+                "air_voxels": 3789
             },
             {
                 "seed": 202,
                 "steps": 15,
                 "air_density": 0.5603600944510035,
                 "connectivity": 0.9994732683697656,
-                "fitness": 0.7592724245064266
+                "fitness": 0.7592724245064266,
+                "components": 3,
+                "largest_component": 3795,
+                "air_voxels": 3797
             },
             {
                 "seed": 203,
                 "steps": 15,
                 "air_density": 0.5582939787485242,
                 "connectivity": 0.9994713190589479,
-                "fitness": 0.761632530008484
+                "fitness": 0.761632530008484,
+                "components": 3,
+                "largest_component": 3781,
+                "air_voxels": 3783
             },
             {
                 "seed": 204,
                 "steps": 14,
                 "air_density": 0.564344746162928,
                 "connectivity": 0.9992154811715481,
-                "fitness": 0.7545638645167254
+                "fitness": 0.7545638645167254,
+                "components": 3,
+                "largest_component": 3821,
+                "air_voxels": 3824
             },
             {
                 "seed": 205,
                 "steps": 15,
                 "air_density": 0.5541617473435655,
                 "connectivity": 0.9997336884154461,
-                "fitness": 0.7665125017994785
+                "fitness": 0.7665125017994785,
+                "components": 2,
+                "largest_component": 3754,
+                "air_voxels": 3755
             },
             {
                 "seed": 206,
                 "steps": 14,
                 "air_density": 0.5540141676505312,
                 "connectivity": 0.9994672349493873,
-                "fitness": 0.7665212922261679
+                "fitness": 0.7665212922261679,
+                "components": 3,
+                "largest_component": 3752,
+                "air_voxels": 3754
             },
             {
                 "seed": 207,
                 "steps": 12,
                 "air_density": 0.5535714285714286,
                 "connectivity": 0.9992002132764596,
-                "fitness": 0.7668670667413858
+                "fitness": 0.7668670667413858,
+                "components": 4,
+                "largest_component": 3748,
+                "air_voxels": 3751
             },
             {
                 "seed": 208,
                 "steps": 18,
                 "air_density": 0.5520956316410862,
                 "connectivity": 0.9983961507618284,
-                "fitness": 0.7680712542958555
+                "fitness": 0.7680712542958555,
+                "components": 4,
+                "largest_component": 3735,
+                "air_voxels": 3741
             },
             {
                 "seed": 209,
                 "steps": 15,
                 "air_density": 0.5640495867768595,
                 "connectivity": 0.9992150706436421,
-                "fitness": 0.7549009432126315
+                "fitness": 0.7549009432126315,
+                "components": 4,
+                "largest_component": 3819,
+                "air_voxels": 3822
             },
             {
                 "seed": 210,
                 "steps": 15,
                 "air_density": 0.5630165289256198,
                 "connectivity": 0.999737876802097,
-                "fitness": 0.7563952644519784
+                "fitness": 0.7563952644519784,
+                "components": 2,
+                "largest_component": 3814,
+                "air_voxels": 3815
             }
         ]
     },
@@ -102,70 +132,100 @@
                 "steps": 19,
                 "air_density": 0.46738488783943327,
                 "connectivity": 0.9845279444269024,
-                "fitness": 0.8565626091253604
+                "fitness": 0.8565626091253604,
+                "components": 34,
+                "largest_component": 3118,
+                "air_voxels": 3167
             },
             {
                 "seed": 202,
                 "steps": 19,
                 "air_density": 0.45661157024793386,
                 "connectivity": 0.9835164835164835,
-                "fitness": 0.8682680955408227
+                "fitness": 0.8682680955408227,
+                "components": 31,
+                "largest_component": 3043,
+                "air_voxels": 3094
             },
             {
                 "seed": 203,
                 "steps": 20,
                 "air_density": 0.4716646989374262,
                 "connectivity": 0.9846683354192741,
-                "fitness": 0.8517556310373631
+                "fitness": 0.8517556310373631,
+                "components": 37,
+                "largest_component": 3147,
+                "air_voxels": 3196
             },
             {
                 "seed": 204,
                 "steps": 19,
                 "air_density": 0.4632526564344746,
                 "connectivity": 0.9875756610385473,
-                "fitness": 0.8631137892694429
+                "fitness": 0.8631137892694429,
+                "components": 35,
+                "largest_component": 3100,
+                "air_voxels": 3139
             },
             {
                 "seed": 205,
                 "steps": 20,
                 "air_density": 0.47107438016528924,
                 "connectivity": 0.9849624060150376,
-                "fitness": 0.8526067234201204
+                "fitness": 0.8526067234201204,
+                "components": 38,
+                "largest_component": 3144,
+                "air_voxels": 3192
             },
             {
                 "seed": 206,
                 "steps": 19,
                 "air_density": 0.46812278630460447,
                 "connectivity": 0.9829760403530895,
-                "fitness": 0.8547881541494484
+                "fitness": 0.8547881541494484,
+                "components": 48,
+                "largest_component": 3118,
+                "air_voxels": 3172
             },
             {
                 "seed": 207,
                 "steps": 20,
                 "air_density": 0.4650236127508855,
                 "connectivity": 0.9704855601396382,
-                "fitness": 0.8508357786541996
+                "fitness": 0.8508357786541996,
+                "components": 45,
+                "largest_component": 3058,
+                "air_voxels": 3151
             },
             {
                 "seed": 208,
                 "steps": 20,
                 "air_density": 0.46886068476977566,
                 "connectivity": 0.9905571293673276,
-                "fitness": 0.8584934950263672
+                "fitness": 0.8584934950263672,
+                "components": 24,
+                "largest_component": 3147,
+                "air_voxels": 3177
             },
             {
                 "seed": 209,
                 "steps": 20,
                 "air_density": 0.46797520661157027,
                 "connectivity": 0.9854935351624093,
-                "fitness": 0.8564673135413652
+                "fitness": 0.8564673135413652,
+                "components": 32,
+                "largest_component": 3125,
+                "air_voxels": 3171
             },
             {
                 "seed": 210,
                 "steps": 19,
                 "air_density": 0.467827626918536,
                 "connectivity": 0.9788643533123028,
-                "fitness": 0.8526584669376263
+                "fitness": 0.8526584669376263,
+                "components": 25,
+                "largest_component": 3103,
+                "air_voxels": 3170
             }
         ]
     },

@@ -1,4 +1,6 @@
 
+"""Optional single-scenario baseline demo with a cave visualization."""
+
 import numpy as np
 
 from src.initialization import generate_initial_grid

@@ -12,10 +12,10 @@
         209,
         210
     ],
-    "mean_fitness": 0.8565550056702117,
+    "mean_fitness": 0.8565550056702116,
     "fitness_std": 0.005230839999167792,
-    "mean_air_density": 0.46677981109799305,
-    "mean_connectivity": 0.9833627448751013,
+    "mean_air_density": 0.46677981109799294,
+    "mean_connectivity": 0.9833627448751012,
     "scenarios": [
         {
             "seed": 201,

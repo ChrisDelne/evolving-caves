@@ -1,4 +1,6 @@
 
+"""Interpret the best evolved rule using its tree and truth table."""
+
 import json
 from pathlib import Path
 

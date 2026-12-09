@@ -1,3 +1,5 @@
+"""Visualize GP and baseline caves side by side for qualitative inspection."""
+
 import json
 
 from src.cellular_automaton import run_ca
