@@ -1,6 +1,5 @@
 
 import json
-from pathlib import Path
 
 from src.gp_representation import tree_from_dict, tree_to_string, evaluate_tree
 from src.initialization import generate_initial_grid
@@ -12,17 +11,16 @@ from src.metrics import (
     analyze_air_components,
 )
 
-TEST_SEEDS = list(range(201, 211))
-MAX_STEPS = 20
-
-MODEL_PATH = Path("results/evolution_run/best_tree.json")
+from experiments.config import load_config
 
 
 def main() -> None:
+    config = load_config()
+    model_path = config.paths.results_path / "best_tree.json"
     print("=== BEST GP RULE: INDEPENDENT TEST ===")
 
     # Load the evolved tree.
-    with MODEL_PATH.open("r", encoding="utf-8") as file:
+    with model_path.open("r", encoding="utf-8") as file:
         tree_data = json.load(file)
 
     best_tree = tree_from_dict(tree_data)
@@ -30,24 +28,34 @@ def main() -> None:
     print(f"\nLoaded rule: {tree_to_string(best_tree)}")
 
     def evolved_rule(n: int) -> bool:
-        return evaluate_tree(best_tree, n)
+        return bool(evaluate_tree(best_tree, n))
 
     results = []
 
     print("\nEvaluating independent test scenarios...")
 
-    for index, seed in enumerate(TEST_SEEDS, start=1):
-        initial_grid = generate_initial_grid(seed=seed)
+    for index, seed in enumerate(config.scenarios.test_seeds, start=1):
+        initial_grid = generate_initial_grid(
+            dimensions=config.grid.dimensions,
+            num_seeds=config.grid.air_seed_count,
+            min_distance=config.grid.min_chebyshev_distance,
+            seed=seed,
+        )
 
         final_grid, steps = run_ca(
             initial_grid,
             evolved_rule,
-            max_steps=MAX_STEPS,
+            max_steps=config.ca.max_steps,
         )
 
         density = calculate_air_density(final_grid)
         connectivity = calculate_connectivity(final_grid)
-        fitness = calculate_fitness(final_grid)
+        fitness = calculate_fitness(
+            final_grid,
+            air_density_target=config.fitness.air_density_target,
+            density_weight=config.fitness.density_weight,
+            connectivity_weight=config.fitness.connectivity_weight,
+        )
 
         components, largest_component, air_voxels = (
             analyze_air_components(final_grid)
@@ -66,7 +74,10 @@ def main() -> None:
             }
         )
 
-        print(f"\nScenario {index}/{len(TEST_SEEDS)} (seed={seed})")
+        print(
+            f"\nScenario {index}/{len(config.scenarios.test_seeds)} "
+            f"(seed={seed})"
+        )
         print(f"  Iterations: {steps}")
         print(f"  Air density: {density:.2%}")
         print(f"  Connectivity: {connectivity:.4f}")
@@ -94,14 +105,14 @@ def main() -> None:
     print(f"Mean connectivity: {mean_connectivity:.4f}")
 
     # Save detailed test results.
-    output_path = Path("results/evolution_run/test_results.json")
+    output_path = config.paths.results_path / "test_results.json"
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     with output_path.open("w", encoding="utf-8") as file:
         json.dump(
             {
                 "rule": tree_to_string(best_tree),
-                "test_seeds": TEST_SEEDS,
+                "test_seeds": config.scenarios.test_seeds,
                 "mean_fitness": mean_fitness,
                 "fitness_std": std_fitness,
                 "mean_air_density": mean_density,

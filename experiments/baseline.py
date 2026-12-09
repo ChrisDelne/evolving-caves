@@ -6,17 +6,27 @@ from src.cellular_automaton import run_ca
 
 from src.visualization import visualize_grid
 
+from experiments.config import load_config
+from experiments.rules import describe_baseline_rule, make_baseline_rule
 
-def baseline_rule(n: int) -> bool:
-    """Baseline rule: excavate when fewer than 22 rock neighbors."""
-    return n < 22 # Scava zone già relativamente aperte, quelle con pochi vicini (tra 22 e 24)
-
-baseline_rule_description = "(n < 22)"
 
 def main() -> None:
-    initial_grid = generate_initial_grid(seed=42)
+    config = load_config()
+    baseline_rule = make_baseline_rule(
+        config.baseline.keep_rock_if_n_less_than
+    )
+    initial_grid = generate_initial_grid(
+        dimensions=config.grid.dimensions,
+        num_seeds=config.grid.air_seed_count,
+        min_distance=config.grid.min_chebyshev_distance,
+        seed=config.visualization.seed,
+    )
 
-    final_grid, steps = run_ca(initial_grid, baseline_rule, max_steps=20)
+    final_grid, steps = run_ca(
+        initial_grid,
+        baseline_rule,
+        max_steps=config.ca.max_steps,
+    )
 
     # La vista esclude i bordi che sono sempre solidi per scelta progettuale
     interior = final_grid[1:-1, 1:-1, 1:-1]
@@ -29,7 +39,10 @@ def main() -> None:
     print("Configuration:")
     print(f"   Grid: {initial_grid.shape}")
     print(f"   Interior voxels: {interior.shape} => {total_voxels}")
-    print(f"   Erosion rule: {baseline_rule_description}")
+    print(
+        "   Erosion rule: "
+        f"{describe_baseline_rule(config.baseline.keep_rock_if_n_less_than)}"
+    )
     print("Results:")
     print(f"   Iterations: {steps}")
     print(f"   Air voxels: {air_voxels}")

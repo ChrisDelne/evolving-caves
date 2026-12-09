@@ -106,6 +106,20 @@ def test_calculate_fitness_connected_air():
     assert calculate_fitness(grid) == pytest.approx(0.4 * expected_density + 0.6)
 
 
+def test_calculate_fitness_uses_configured_target_and_weights():
+    grid = np.ones((5, 5, 5), dtype=np.uint8)
+    grid[1:-1, 1:-1, 1:-1] = 0
+
+    fitness = calculate_fitness(
+        grid,
+        air_density_target=1.0,
+        density_weight=0.25,
+        connectivity_weight=0.75,
+    )
+
+    assert fitness == pytest.approx(1.0)
+
+
 def test_calculate_fitness_no_air():
     grid = np.ones((5, 5, 5), dtype=np.uint8)
 
@@ -151,6 +165,22 @@ def test_evaluate_rule_returns_mean_and_std():
 
     assert mean_fitness == pytest.approx(expected_mean)
     assert std_fitness == pytest.approx(expected_std)
+
+
+def test_evaluate_rule_uses_configured_fitness():
+    grid = np.zeros((3, 3, 3), dtype=np.uint8)
+
+    mean_fitness, std_fitness = evaluate_rule(
+        lambda n: True,
+        [grid],
+        max_steps=1,
+        air_density_target=1.0,
+        density_weight=0.25,
+        connectivity_weight=0.75,
+    )
+
+    assert mean_fitness == pytest.approx(1.0)
+    assert std_fitness == pytest.approx(0.0)
 
 
 def test_evaluate_rule_rejects_empty_scenarios():

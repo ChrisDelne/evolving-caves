@@ -1,7 +1,6 @@
 
 import json
 import statistics
-from pathlib import Path
 from typing import Callable
 
 from src.cellular_automaton import run_ca
@@ -13,11 +12,8 @@ from src.gp_representation import (
 from src.initialization import generate_initial_grid
 from src.morphology import analyze_morphology
 
-TEST_SEEDS = list(range(201, 211))
-MAX_STEPS = 20
-
-MODEL_PATH = Path("results/evolution_run/best_tree.json")
-OUTPUT_PATH = Path("results/evolution_run/morphology_analysis.json")
+from experiments.config import ExperimentConfig, load_config
+from experiments.rules import describe_baseline_rule, make_baseline_rule
 
 MORPHOLOGY_METRICS = (
     "num_components",
@@ -28,22 +24,18 @@ MORPHOLOGY_METRICS = (
 )
 
 
-def baseline_rule(n: int) -> bool:
-    """Return whether a rock voxel should remain rock."""
-    return n < 22
-
-
 def evaluate_scenario(
     grid,
     rule: Callable[[int], bool],
     seed: int,
+    config: ExperimentConfig,
 ) -> dict:
     """Evaluate the morphology of one generated cave."""
 
     final_grid, steps = run_ca(
         grid,
         rule,
-        max_steps=MAX_STEPS,
+        max_steps=config.ca.max_steps,
     )
 
     morphology = analyze_morphology(final_grid)
@@ -74,8 +66,15 @@ def calculate_summary(results: list[dict]) -> dict:
 
 
 def main():
+    config = load_config()
+    model_path = config.paths.results_path / "best_tree.json"
+    output_path = config.paths.results_path / "morphology_analysis.json"
+    baseline_rule = make_baseline_rule(
+        config.baseline.keep_rock_if_n_less_than
+    )
+
     # Carica l'albero GP evoluto
-    with MODEL_PATH.open("r", encoding="utf-8") as file:
+    with model_path.open("r", encoding="utf-8") as file:
         tree_data = json.load(file)
 
     best_tree = tree_from_dict(tree_data)
@@ -90,33 +89,46 @@ def main():
 
     print("=== MORPHOLOGICAL ANALYSIS ===")
     print(f"GP rule: {tree_to_string(best_tree)}")
-    print("Baseline rule: n < 22")
+    print(
+        "Baseline rule: "
+        f"{describe_baseline_rule(config.baseline.keep_rock_if_n_less_than)}"
+    )
 
     # Genera lo scenario iniziale una volta sola e lo condivide con baseline e GP
     initial_grids = [
-        generate_initial_grid(seed=seed)
-        for seed in TEST_SEEDS
+        generate_initial_grid(
+            dimensions=config.grid.dimensions,
+            num_seeds=config.grid.air_seed_count,
+            min_distance=config.grid.min_chebyshev_distance,
+            seed=seed,
+        )
+        for seed in config.scenarios.test_seeds
     ]
 
     baseline_results = []
     gp_results = []
 
     for index, (seed, grid) in enumerate(
-        zip(TEST_SEEDS, initial_grids),
+        zip(config.scenarios.test_seeds, initial_grids),
         start=1,
     ):
-        print(f"\nScenario {index}/{len(TEST_SEEDS)} (seed={seed})")
+        print(
+            f"\nScenario {index}/{len(config.scenarios.test_seeds)} "
+            f"(seed={seed})"
+        )
 
         baseline_result = evaluate_scenario(
             grid,
             baseline_rule,
             seed,
+            config,
         )
 
         gp_result = evaluate_scenario(
             grid,
             evolved_rule,
             seed,
+            config,
         )
 
         baseline_results.append(baseline_result)
@@ -158,8 +170,10 @@ def main():
         )
 
     analysis = {
-        "test_seeds": TEST_SEEDS,
-        "baseline_rule": "n < 22",
+        "test_seeds": config.scenarios.test_seeds,
+        "baseline_rule": describe_baseline_rule(
+            config.baseline.keep_rock_if_n_less_than
+        ),
         "gp_rule": tree_to_string(best_tree),
         "baseline": {
             **baseline_summary,
@@ -194,12 +208,12 @@ def main():
             f"{differences[f'mean_{metric}_difference']:+.3f}"
         )
 
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    with OUTPUT_PATH.open("w", encoding="utf-8") as file:
+    with output_path.open("w", encoding="utf-8") as file:
         json.dump(analysis, file, indent=4)
 
-    print(f"\nResults saved to: {OUTPUT_PATH}")
+    print(f"\nResults saved to: {output_path}")
 
 
 if __name__ == "__main__":

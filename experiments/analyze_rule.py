@@ -7,7 +7,8 @@ from src.gp_representation import (
     tree_from_dict,
 )
 
-MODEL_PATH = Path("results/evolution_run/best_tree.json")
+from experiments.config import load_config
+from experiments.rules import make_baseline_rule
 
 
 def count_nodes(node) -> int:
@@ -37,7 +38,12 @@ def load_best_tree(path: Path):
 
 
 def main():
-    best_tree = load_best_tree(MODEL_PATH)
+    config = load_config()
+    model_path = config.paths.results_path / "best_tree.json"
+    baseline_rule = make_baseline_rule(
+        config.baseline.keep_rock_if_n_less_than
+    )
+    best_tree = load_best_tree(model_path)
 
     print("EVOLVED RULE ANALYSIS")
     print("=====================")
@@ -53,7 +59,7 @@ def main():
 
     for n in range(25):
         gp_result = evaluate_tree(best_tree, n)
-        baseline_result = n < 22
+        baseline_result = baseline_rule(n)
 
         print(f"{n:2} | {int(gp_result)}  | {int(baseline_result)}")
 

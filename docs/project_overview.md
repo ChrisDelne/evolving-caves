@@ -83,6 +83,8 @@ La funzione evoluta utilizza:
 
 Ogni albero deve produrre un risultato booleano.
 
+I parametri condivisi degli esperimenti sono raccolti in `configs/default.toml` e caricati dagli script tramite `experiments/config.py`. Le scelte che definiscono il modello e non sono impostazioni del singolo run, come la grammatica del GP e i casi speciali del CA, restano implementate nei moduli di `src/`.
+
 I principali parametri dell'algoritmo sono:
 
 | Parametro                       | Valore               |

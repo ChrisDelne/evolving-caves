@@ -4,9 +4,8 @@ from pathlib import Path
 
 import numpy as np
 
+from experiments.config import load_config
 
-INPUT_PATH = Path("results/evolution_run/baseline_comparison.json")
-OUTPUT_PATH = Path("results/evolution_run/robustness_analysis.json")
 
 def load_comparison_results(path: Path) -> dict:
     """Load baseline and GP comparison results from a JSON file."""
@@ -84,7 +83,10 @@ def calculate_paired_comparison(
 
 
 def main():
-    results = load_comparison_results(INPUT_PATH)
+    config = load_config()
+    input_path = config.paths.results_path / "baseline_comparison.json"
+    output_path = config.paths.results_path / "robustness_analysis.json"
+    results = load_comparison_results(input_path)
 
     baseline, gp, seeds = extract_paired_fitness(results)
 
@@ -117,12 +119,12 @@ def main():
         "paired_comparison": paired_stats,
     }
 
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    with OUTPUT_PATH.open("w", encoding="utf-8") as file:
+    with output_path.open("w", encoding="utf-8") as file:
         json.dump(analysis_results, file, indent=4)
 
-    print(f"\nResults saved to: {OUTPUT_PATH}")
+    print(f"\nResults saved to: {output_path}")
 
 
 

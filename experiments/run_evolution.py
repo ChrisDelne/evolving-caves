@@ -1,7 +1,6 @@
 
 import csv
 import json
-from pathlib import Path
 
 from src.evolution import (
     generate_initial_population,
@@ -10,49 +9,44 @@ from src.evolution import (
 from src.gp_representation import tree_to_dict, tree_to_string
 from src.initialization import generate_initial_grid
 
-
-# Configurazione dell'esperimento
-POPULATION_SIZE = 30
-GENERATIONS = 30
-MAX_STEPS = 20
-
-TRAINING_SEEDS = [101, 102, 103, 104, 105]
-
-POPULATION_SEED = 42
-EVOLUTION_SEED = 42
-
-ELITE_COUNT = 2
-CROSSOVER_PROBABILITY = 0.7
-MAX_DEPTH = 5
-TOURNAMENT_SIZE = 3
-
-RESULTS_DIR = Path("results") / "evolution_run"
+from experiments.config import load_config
 
 
 def main() -> None:
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    config = load_config()
+    results_dir = config.paths.results_path
+    results_dir.mkdir(parents=True, exist_ok=True)
 
     print("=== GENETIC PROGRAMMING: CAVE GENERATION ===")
 
     print("\nGenerating training scenarios...")
 
     training_grids = [
-        generate_initial_grid(seed=seed)
-        for seed in TRAINING_SEEDS
+        generate_initial_grid(
+            dimensions=config.grid.dimensions,
+            num_seeds=config.grid.air_seed_count,
+            min_distance=config.grid.min_chebyshev_distance,
+            seed=seed,
+        )
+        for seed in config.scenarios.training_seeds
     ]
 
     print(f"Training scenarios: {len(training_grids)}")
-    print(f"Training seeds: {TRAINING_SEEDS}")
+    print(f"Training seeds: {config.scenarios.training_seeds}")
 
     print("\nGenerating initial population...")
 
     initial_population = generate_initial_population(
-        seed=POPULATION_SEED,
+        seed=config.gp.population_seed,
+        max_attempts=config.gp.operator_attempts,
+        population_size=config.gp.population_size,
+        min_depth=config.gp.minimum_target_depth,
+        max_depth=config.gp.max_depth,
     )
 
-    if len(initial_population) != POPULATION_SIZE:
+    if len(initial_population) != config.gp.population_size:
         raise RuntimeError(
-            f"Expected {POPULATION_SIZE} individuals, "
+            f"Expected {config.gp.population_size} individuals, "
             f"got {len(initial_population)}."
         )
 
@@ -63,19 +57,24 @@ def main() -> None:
     best_individual, history = run_evolution(
         initial_population=initial_population,
         initial_grids=training_grids,
-        generations=GENERATIONS,
-        seed=EVOLUTION_SEED,
-        max_steps=MAX_STEPS,
-        elite_count=ELITE_COUNT,
-        crossover_probability=CROSSOVER_PROBABILITY,
-        max_depth=MAX_DEPTH,
-        tournament_size=TOURNAMENT_SIZE,
+        generations=config.gp.generations,
+        seed=config.gp.evolution_seed,
+        max_steps=config.ca.max_steps,
+        elite_count=config.gp.elite_count,
+        crossover_probability=config.gp.crossover_probability,
+        max_depth=config.gp.max_depth,
+        tournament_size=config.gp.tournament_size,
+        max_subtree_depth=config.gp.mutation_subtree_depth,
+        max_attempts=config.gp.operator_attempts,
+        air_density_target=config.fitness.air_density_target,
+        density_weight=config.fitness.density_weight,
+        connectivity_weight=config.fitness.connectivity_weight,
     )
 
     best_rule = tree_to_string(best_individual)
 
     # Salva la storia di generazione in un CSV
-    history_path = RESULTS_DIR / "evolution_history.csv"
+    history_path = results_dir / "evolution_history.csv"
 
     with history_path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(
@@ -93,11 +92,11 @@ def main() -> None:
         writer.writerows(history)
 
     # Salva la miglior regola come testo
-    rule_path = RESULTS_DIR / "best_rule.txt"
+    rule_path = results_dir / "best_rule.txt"
     rule_path.write_text(best_rule, encoding="utf-8")
 
     # Salva l'intera struttura dell'albero come JSON
-    tree_path = RESULTS_DIR / "best_tree.json"
+    tree_path = results_dir / "best_tree.json"
 
     with tree_path.open("w", encoding="utf-8") as file:
         json.dump(
@@ -107,24 +106,10 @@ def main() -> None:
         )
 
     # Salva configurazione (riproducibilità)
-    config = {
-        "population_size": POPULATION_SIZE,
-        "generations": GENERATIONS,
-        "max_steps": MAX_STEPS,
-        "training_seeds": TRAINING_SEEDS,
-        "population_seed": POPULATION_SEED,
-        "evolution_seed": EVOLUTION_SEED,
-        "elite_count": ELITE_COUNT,
-        "crossover_probability": CROSSOVER_PROBABILITY,
-        "mutation_probability": 1.0 - CROSSOVER_PROBABILITY,
-        "max_depth": MAX_DEPTH,
-        "tournament_size": TOURNAMENT_SIZE,
-    }
-
-    config_path = RESULTS_DIR / "experiment_config.json"
+    config_path = results_dir / "experiment_config.json"
 
     with config_path.open("w", encoding="utf-8") as file:
-        json.dump(config, file, indent=4)
+        json.dump(config.to_dict(), file, indent=4)
 
     print("\n=== SAVED RESULTS ===")
     print(f"Best rule: {best_rule}")

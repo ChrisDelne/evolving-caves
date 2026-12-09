@@ -16,38 +16,32 @@ from src.metrics import evaluate_rule
 def generate_initial_population(
     seed: int | None = None,
     max_attempts: int = 20,
+    population_size: int = 30,
+    min_depth: int = 2,
+    max_depth: int = 5,
 ) -> list[Node]:
     """Generate an initial population using Ramped Half-and-Half."""
 
     if max_attempts < 1:
         raise ValueError("max_attempts must be at least 1.")
+    if population_size < 1:
+        raise ValueError("Population size must be at least 1.")
+    if min_depth < 2 or max_depth < min_depth:
+        raise ValueError("Invalid initial tree depth range.")
 
     rng = random.Random(seed)
 
-    # Suddivido gli individui secondo le combinazioni di (metodo generativo, profondità massima)
+    generation_options = [
+        (method, depth)
+        for depth in range(min_depth, max_depth + 1)
+        for method in ("full", "grow")
+    ]
     generation_plan = [
-        ("full", 2), ("full", 2),
-        ("full", 2), ("full", 2),
-        ("grow", 2), ("grow", 2),
-        ("grow", 2), ("grow", 2),
-
-        ("full", 3), ("full", 3),
-        ("full", 3), ("full", 3),
-        ("grow", 3), ("grow", 3),
-        ("grow", 3), ("grow", 3),
-
-        ("full", 4), ("full", 4),
-        ("full", 4), ("full", 4),
-        ("grow", 4), ("grow", 4),
-        ("grow", 4),
-
-        ("full", 5), ("full", 5),
-        ("full", 5),
-        ("grow", 5), ("grow", 5),
-        ("grow", 5), ("grow", 5),
+        generation_options[index % len(generation_options)]
+        for index in range(population_size)
     ]
 
-    # Mescola in modo che gli individui non siano raggruppati per profondità o metodo generativo
+    # Avoid grouping individuals by generation method or target depth.
     rng.shuffle(generation_plan)
 
     population: list[Node] = []
@@ -374,6 +368,8 @@ def create_next_generation(
     crossover_probability: float = 0.7,
     max_depth: int = 5,
     tournament_size: int = 3,
+    max_subtree_depth: int = 2,
+    max_attempts: int = 20,
 ) -> list[Node]:
     """Create the next generation using elitism, crossover and mutation."""
 
@@ -427,6 +423,7 @@ def create_next_generation(
             parent_b,
             rng,
             max_depth=max_depth,
+            max_attempts=max_attempts,
         )
 
         new_population.append(child_a)
@@ -446,6 +443,8 @@ def create_next_generation(
             parent,
             rng,
             max_depth=max_depth,
+            max_subtree_depth=max_subtree_depth,
+            max_attempts=max_attempts,
         )
 
         new_population.append(child)
@@ -463,6 +462,9 @@ def evaluate_population(
     initial_grids: Sequence,
     max_steps: int = 20,
     verbose: bool = False,
+    air_density_target: float = 0.35,
+    density_weight: float = 0.4,
+    connectivity_weight: float = 0.6,
 ) -> tuple[list[float], list[float]]:
     """Evaluate every individual on the same initial scenarios."""
 
@@ -490,12 +492,15 @@ def evaluate_population(
                 f"{expression}"
             )
 
-        rule = lambda n, tree=individual: evaluate_tree(tree, n)
+        rule = lambda n, tree=individual: bool(evaluate_tree(tree, n))
 
         mean_fitness, std_fitness = evaluate_rule(
             rule,
             initial_grids,
             max_steps=max_steps,
+            air_density_target=air_density_target,
+            density_weight=density_weight,
+            connectivity_weight=connectivity_weight,
         )
 
         fitness_scores.append(mean_fitness)
@@ -520,6 +525,11 @@ def run_evolution(
     crossover_probability: float = 0.7,
     max_depth: int = 5,
     tournament_size: int = 3,
+    max_subtree_depth: int = 2,
+    max_attempts: int = 20,
+    air_density_target: float = 0.35,
+    density_weight: float = 0.4,
+    connectivity_weight: float = 0.6,
 ) -> tuple[Node, list[dict[str, int | float | str]]]:
     """Run the genetic programming evolution process."""
 
@@ -550,6 +560,9 @@ def run_evolution(
             initial_grids,
             max_steps=max_steps,
             verbose=True,
+            air_density_target=air_density_target,
+            density_weight=density_weight,
+            connectivity_weight=connectivity_weight,
         )
 
         best_index = max(
@@ -595,6 +608,8 @@ def run_evolution(
                 crossover_probability=crossover_probability,
                 max_depth=max_depth,
                 tournament_size=tournament_size,
+                max_subtree_depth=max_subtree_depth,
+                max_attempts=max_attempts,
             )
 
     if best_individual is None:

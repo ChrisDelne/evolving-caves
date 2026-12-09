@@ -1,5 +1,5 @@
 {
-    "rule": "(((((n == 17) OR (n >= 8)) AND (n >= 22)) AND ((n < 12) OR (n >= 11))) OR (NOT ((n > 20) AND ((n <= 22) OR (n >= 11)))))",
+    "rule": "(NOT ((n <= 22) AND (n == 21)))",
     "test_seeds": [
         201,
         202,

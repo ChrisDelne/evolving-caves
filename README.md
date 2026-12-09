@@ -15,6 +15,7 @@ evolving-caves/
 ├── src/          CA, GP, fitness, morphology and visualization modules
 ├── experiments/  scripts for baseline, evolution, evaluation and analysis
 ├── tests/        automated tests for the core modules and analyses
+├── configs/      shared, validated experiment settings
 ├── results/      saved experiment outputs
 └── docs/         project overview and module responsibilities
 ```
@@ -64,8 +65,25 @@ uv sync --locked
 Run the test suite with:
 
 ```bash
-uv run pytest
+uv run python -m pytest
 ```
+
+## Configure an experiment
+
+Edit [`configs/default.toml`](configs/default.toml) to change shared experiment
+settings. Its sections cover grid and seed placement, CA step limit, GP
+population and operator parameters, fitness target and weights, training/test
+seeds, baseline threshold, visualization seed, and results directory.
+Experiment scripts load this file through [`experiments/config.py`](experiments/config.py);
+the run's effective settings are saved as `experiment_config.json` alongside
+the results.
+
+Some model choices are intentionally fixed in code rather than exposed as run
+settings. The TOML comments point to their locations: for example, the CA
+neighbourhood and special transitions are in `src/cellular_automaton.py`, the
+GP grammar and allowed operators are in `src/gp_representation.py`, and the
+6-neighbour air connectivity is in `src/metrics.py`. Output filenames and
+formats are defined by the corresponding scripts in `experiments/`.
 
 ## Run the experiments
 

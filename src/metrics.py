@@ -40,15 +40,36 @@ def calculate_connectivity(grid: Grid) -> float:
     return largest_component / air_voxels
 
 
-def calculate_fitness(grid: Grid) -> float:
-    """Calculate the fitness of a generated cave system: 0.4*F_density + 0.6*F_connectivity."""
+def calculate_fitness(
+    grid: Grid,
+    air_density_target: float = 0.35,
+    density_weight: float = 0.4,
+    connectivity_weight: float = 0.6,
+) -> float:
+    """Calculate a weighted fitness from density and connectivity."""
+
+    if not 0.0 < air_density_target <= 1.0:
+        raise ValueError("Air density target must be between 0 and 1.")
+    if (
+        not 0.0 <= density_weight <= 1.0
+        or not 0.0 <= connectivity_weight <= 1.0
+    ):
+        raise ValueError("Fitness weights must be between 0 and 1.")
+    if abs(density_weight + connectivity_weight - 1.0) > 1e-9:
+        raise ValueError("Fitness weights must sum to 1.")
 
     air_density = calculate_air_density(grid)
     connectivity = calculate_connectivity(grid)
 
-    density_fitness = max(0.0, 1.0 - abs(air_density - 0.35) / 0.35)
+    density_fitness = max(
+        0.0,
+        1.0 - abs(air_density - air_density_target) / air_density_target,
+    )
 
-    fitness = 0.4 * density_fitness + 0.6 * connectivity
+    fitness = (
+        density_weight * density_fitness
+        + connectivity_weight * connectivity
+    )
 
     return fitness
 
@@ -57,6 +78,9 @@ def evaluate_rule(
     rule: Callable[[int], bool],
     initial_grids: Sequence[Grid],
     max_steps: int = 20,
+    air_density_target: float = 0.35,
+    density_weight: float = 0.4,
+    connectivity_weight: float = 0.6,
 ) -> tuple[float, float]:
     """Evaluate a CA rule across multiple initial configurations."""
 
@@ -68,7 +92,12 @@ def evaluate_rule(
     for initial_grid in initial_grids:
         final_grid, _ = run_ca(initial_grid, rule, max_steps=max_steps)
 
-        fitness = calculate_fitness(final_grid)
+        fitness = calculate_fitness(
+            final_grid,
+            air_density_target=air_density_target,
+            density_weight=density_weight,
+            connectivity_weight=connectivity_weight,
+        )
         fitness_scores.append(fitness)
 
     mean_fitness = float(np.mean(fitness_scores))

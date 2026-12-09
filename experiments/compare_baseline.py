@@ -1,7 +1,6 @@
 
 import json
 import statistics
-from pathlib import Path
 
 from src.cellular_automaton import run_ca
 from src.gp_representation import (
@@ -16,30 +15,32 @@ from src.metrics import (
     calculate_fitness,
 )
 
-TEST_SEEDS = list(range(201, 211))
-MAX_STEPS = 20
-
-MODEL_PATH = Path("results/evolution_run/best_tree.json")
-OUTPUT_PATH = Path("results/evolution_run/baseline_comparison.json")
+from experiments.config import ExperimentConfig, load_config
+from experiments.rules import describe_baseline_rule, make_baseline_rule
 
 
-def baseline_rule(n: int) -> bool:
-    """Return whether a rock voxel should remain rock."""
-    return n < 22
-
-
-def evaluate_scenario(grid, rule, seed: int) -> dict:
+def evaluate_scenario(
+    grid,
+    rule,
+    seed: int,
+    config: ExperimentConfig,
+) -> dict:
     """Evaluate one CA rule on one initial grid."""
 
     final_grid, steps = run_ca(
         grid,
         rule,
-        max_steps=MAX_STEPS,
+        max_steps=config.ca.max_steps,
     )
 
     density = calculate_air_density(final_grid)
     connectivity = calculate_connectivity(final_grid)
-    fitness = calculate_fitness(final_grid)
+    fitness = calculate_fitness(
+        final_grid,
+        air_density_target=config.fitness.air_density_target,
+        density_weight=config.fitness.density_weight,
+        connectivity_weight=config.fitness.connectivity_weight,
+    )
 
     return {
         "seed": seed,
@@ -68,8 +69,15 @@ def calculate_summary(results: list[dict]) -> dict:
 
 
 def main() -> None:
+    config = load_config()
+    model_path = config.paths.results_path / "best_tree.json"
+    output_path = config.paths.results_path / "baseline_comparison.json"
+    baseline_rule = make_baseline_rule(
+        config.baseline.keep_rock_if_n_less_than
+    )
+
     # Load the evolved GP tree.
-    with MODEL_PATH.open("r", encoding="utf-8") as file:
+    with model_path.open("r", encoding="utf-8") as file:
         tree_data = json.load(file)
 
     best_tree = tree_from_dict(tree_data)
@@ -78,12 +86,20 @@ def main() -> None:
 
     print("=== BASELINE VS GP COMPARISON ===")
     print(f"GP rule: {tree_to_string(best_tree)}")
-    print(f"Baseline rule: n < 22")
+    baseline_description = describe_baseline_rule(
+        config.baseline.keep_rock_if_n_less_than
+    )
+    print(f"Baseline rule: {baseline_description}")
 
     # Generate each initial scenario only once.
     initial_grids = [
-        generate_initial_grid(seed=seed)
-        for seed in TEST_SEEDS
+        generate_initial_grid(
+            dimensions=config.grid.dimensions,
+            num_seeds=config.grid.air_seed_count,
+            min_distance=config.grid.min_chebyshev_distance,
+            seed=seed,
+        )
+        for seed in config.scenarios.test_seeds
     ]
 
     baseline_results = []
@@ -91,21 +107,26 @@ def main() -> None:
     scenario_differences = []
 
     for index, (seed, grid) in enumerate(
-        zip(TEST_SEEDS, initial_grids),
+        zip(config.scenarios.test_seeds, initial_grids),
         start=1,
     ):
-        print(f"\nScenario {index}/{len(TEST_SEEDS)} (seed={seed})")
+        print(
+            f"\nScenario {index}/{len(config.scenarios.test_seeds)} "
+            f"(seed={seed})"
+        )
 
         baseline_result = evaluate_scenario(
             grid,
             baseline_rule,
             seed,
+            config,
         )
 
         gp_result = evaluate_scenario(
             grid,
             evolved_rule,
             seed,
+            config,
         )
 
         baseline_results.append(baseline_result)
@@ -133,8 +154,8 @@ def main() -> None:
     mean_difference = statistics.mean(scenario_differences)
 
     comparison = {
-        "test_seeds": TEST_SEEDS,
-        "baseline_rule": "n < 22",
+        "test_seeds": config.scenarios.test_seeds,
+        "baseline_rule": baseline_description,
         "gp_rule": tree_to_string(best_tree),
         "baseline": {
             **baseline_summary,
@@ -197,12 +218,12 @@ def main() -> None:
         f"{comparison['comparison']['scenarios_won_by_baseline']}"
     )
 
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    with OUTPUT_PATH.open("w", encoding="utf-8") as file:
+    with output_path.open("w", encoding="utf-8") as file:
         json.dump(comparison, file, indent=4)
 
-    print(f"\nResults saved to: {OUTPUT_PATH}")
+    print(f"\nResults saved to: {output_path}")
 
 
 if __name__ == "__main__":

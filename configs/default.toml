@@ -1,0 +1,61 @@
+# Shared configuration for experiment runs.
+# Experiment scripts load this file through experiments/config.py.
+#
+# Some model choices are intentionally fixed in code rather than configured here:
+# - CA neighborhood, irreversible-air behavior, fixed borders, and the special
+#   25/26-neighbor transitions: src/cellular_automaton.py
+# - GP grammar, operators, and numeric domain (0..24): src/gp_representation.py
+# - GP operator choices and the initial-population Ramped Half-and-Half schedule:
+#   src/evolution.py. This file configures that schedule's size and depth range.
+# - Air-component connectivity (6-neighbor): src/metrics.py
+# - Skeleton neighbor/junction heuristics: src/morphology.py
+# - Output filenames and result formats: the relevant scripts in experiments/.
+# Change those files if you want to alter those model definitions.
+#
+# The default arguments in src/ modules are API/test fallbacks. Experiment
+# scripts pass the values from this file explicitly.
+
+[grid]
+dimensions = [24, 16, 24]
+air_seed_count = 5
+min_chebyshev_distance = 3
+
+[ca]
+max_steps = 20
+
+[gp]
+population_size = 30
+generations = 30
+minimum_target_depth = 2
+max_depth = 5
+tournament_size = 3
+elite_count = 2
+# Mutation receives the slots remaining after elitism and crossover.
+# Its share is derived as 1 - crossover_probability.
+crossover_probability = 0.7
+mutation_subtree_depth = 2
+operator_attempts = 20
+population_seed = 42
+evolution_seed = 42
+# minimum_target_depth and max_depth bound target depths in the Ramped
+# Half-and-Half schedule. Grow trees may have a smaller actual depth.
+
+[fitness]
+air_density_target = 0.35
+density_weight = 0.4
+connectivity_weight = 0.6
+
+[scenarios]
+training_seeds = [101, 102, 103, 104, 105]
+test_seeds = [201, 202, 203, 204, 205, 206, 207, 208, 209, 210]
+
+[baseline]
+keep_rock_if_n_less_than = 22
+
+[visualization]
+seed = 201
+
+[paths]
+# Change this directory here. Individual filenames and their formats are set
+# in the experiment scripts under experiments/.
+results_directory = "results/evolution_run"

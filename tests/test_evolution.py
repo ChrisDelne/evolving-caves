@@ -18,6 +18,8 @@ from src.gp_representation import (
 )
 
 import random
+
+import numpy as np
 import pytest
 
 from src.initialization import generate_initial_grid
@@ -40,6 +42,21 @@ def test_initial_population_has_30_individuals():
     population = generate_initial_population(seed=42)
 
     assert len(population) == 30
+
+
+def test_initial_population_uses_configured_size_and_depth_range():
+    population = generate_initial_population(
+        seed=42,
+        population_size=12,
+        min_depth=3,
+        max_depth=4,
+    )
+
+    depths = [get_tree_depth(tree) for tree in population]
+
+    assert len(population) == 12
+    assert all(2 <= depth <= 4 for depth in depths)
+    assert {3, 4}.issubset(set(depths))
 
 
 def test_initial_population_is_reproducible():
@@ -449,6 +466,22 @@ def test_evaluate_population_returns_valid_fitness_values():
 
     assert all(0.0 <= score <= 1.0 for score in fitness_scores)
     assert all(std >= 0.0 for std in fitness_stds)
+
+
+def test_evaluate_population_uses_configured_fitness():
+    population = [generate_random_tree("full", 2, seed=10)]
+    initial_grids = [np.zeros((3, 3, 3), dtype=np.uint8)]
+
+    fitness_scores, _ = evaluate_population(
+        population,
+        initial_grids,
+        max_steps=1,
+        air_density_target=1.0,
+        density_weight=0.25,
+        connectivity_weight=0.75,
+    )
+
+    assert fitness_scores == pytest.approx([1.0])
 
 
 def test_evaluate_population_rejects_empty_population():

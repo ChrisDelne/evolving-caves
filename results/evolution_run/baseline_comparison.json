@@ -11,8 +11,8 @@
         209,
         210
     ],
-    "baseline_rule": "n < 22",
-    "gp_rule": "(((((n == 17) OR (n >= 8)) AND (n >= 22)) AND ((n < 12) OR (n >= 11))) OR (NOT ((n > 20) AND ((n <= 22) OR (n >= 11)))))",
+    "baseline_rule": "(n < 22)",
+    "gp_rule": "(NOT ((n <= 22) AND (n == 21)))",
     "baseline": {
         "mean_fitness": 0.7615516552166826,
         "fitness_std": 0.004954931006656764,

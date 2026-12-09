@@ -1,6 +1,6 @@
 {
     "node_type": "boolean",
-    "value": "OR",
+    "value": "NOT",
     "children": [
         {
             "node_type": "boolean",
@@ -8,165 +8,33 @@
             "children": [
                 {
                     "node_type": "boolean",
-                    "value": "AND",
+                    "value": "<=",
                     "children": [
                         {
-                            "node_type": "boolean",
-                            "value": "OR",
-                            "children": [
-                                {
-                                    "node_type": "boolean",
-                                    "value": "==",
-                                    "children": [
-                                        {
-                                            "node_type": "numeric",
-                                            "value": "n",
-                                            "children": []
-                                        },
-                                        {
-                                            "node_type": "numeric",
-                                            "value": 17,
-                                            "children": []
-                                        }
-                                    ]
-                                },
-                                {
-                                    "node_type": "boolean",
-                                    "value": ">=",
-                                    "children": [
-                                        {
-                                            "node_type": "numeric",
-                                            "value": "n",
-                                            "children": []
-                                        },
-                                        {
-                                            "node_type": "numeric",
-                                            "value": 8,
-                                            "children": []
-                                        }
-                                    ]
-                                }
-                            ]
+                            "node_type": "numeric",
+                            "value": "n",
+                            "children": []
                         },
                         {
-                            "node_type": "boolean",
-                            "value": ">=",
-                            "children": [
-                                {
-                                    "node_type": "numeric",
-                                    "value": "n",
-                                    "children": []
-                                },
-                                {
-                                    "node_type": "numeric",
-                                    "value": 22,
-                                    "children": []
-                                }
-                            ]
+                            "node_type": "numeric",
+                            "value": 22,
+                            "children": []
                         }
                     ]
                 },
                 {
                     "node_type": "boolean",
-                    "value": "OR",
+                    "value": "==",
                     "children": [
                         {
-                            "node_type": "boolean",
-                            "value": "<",
-                            "children": [
-                                {
-                                    "node_type": "numeric",
-                                    "value": "n",
-                                    "children": []
-                                },
-                                {
-                                    "node_type": "numeric",
-                                    "value": 12,
-                                    "children": []
-                                }
-                            ]
+                            "node_type": "numeric",
+                            "value": "n",
+                            "children": []
                         },
                         {
-                            "node_type": "boolean",
-                            "value": ">=",
-                            "children": [
-                                {
-                                    "node_type": "numeric",
-                                    "value": "n",
-                                    "children": []
-                                },
-                                {
-                                    "node_type": "numeric",
-                                    "value": 11,
-                                    "children": []
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "node_type": "boolean",
-            "value": "NOT",
-            "children": [
-                {
-                    "node_type": "boolean",
-                    "value": "AND",
-                    "children": [
-                        {
-                            "node_type": "boolean",
-                            "value": ">",
-                            "children": [
-                                {
-                                    "node_type": "numeric",
-                                    "value": "n",
-                                    "children": []
-                                },
-                                {
-                                    "node_type": "numeric",
-                                    "value": 20,
-                                    "children": []
-                                }
-                            ]
-                        },
-                        {
-                            "node_type": "boolean",
-                            "value": "OR",
-                            "children": [
-                                {
-                                    "node_type": "boolean",
-                                    "value": "<=",
-                                    "children": [
-                                        {
-                                            "node_type": "numeric",
-                                            "value": "n",
-                                            "children": []
-                                        },
-                                        {
-                                            "node_type": "numeric",
-                                            "value": 22,
-                                            "children": []
-                                        }
-                                    ]
-                                },
-                                {
-                                    "node_type": "boolean",
-                                    "value": ">=",
-                                    "children": [
-                                        {
-                                            "node_type": "numeric",
-                                            "value": "n",
-                                            "children": []
-                                        },
-                                        {
-                                            "node_type": "numeric",
-                                            "value": 11,
-                                            "children": []
-                                        }
-                                    ]
-                                }
-                            ]
+                            "node_type": "numeric",
+                            "value": 21,
+                            "children": []
                         }
                     ]
                 }

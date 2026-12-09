@@ -131,6 +131,14 @@ Le visualizzazioni vengono mostrate a schermo e non salvate automaticamente come
 
 La cartella contiene gli script utilizzati per eseguire le diverse fasi sperimentali e rispondere alle domande di studio. Gli script coordinano i moduli di `src/`, ma non ne sostituiscono le responsabilità.
 
+## `configs/default.toml` e `config.py`
+
+`configs/default.toml` raccoglie i parametri condivisi degli esperimenti: dimensioni della griglia, seed, limite di iterazioni, parametri del GP, pesi e target della fitness, baseline e directory dei risultati.
+
+`experiments/config.py` carica e valida questi valori. Gli script sperimentali li passano ai moduli di `src/`, che non leggono direttamente il file TOML. I parametri che non compaiono nel TOML perché definiscono il modello, come la grammatica del GP, i casi speciali del CA e la connettività a 6 vicini, sono indicati nei commenti di `configs/default.toml` insieme ai file in cui modificarli.
+
+`experiments/rules.py` fornisce la regola baseline configurabile e la sua rappresentazione testuale, condivise dagli script di valutazione e analisi.
+
 ## `baseline.py`
 
 Esegue simulazioni del CA utilizzando una regola di riferimento definita manualmente: $n<22$.
