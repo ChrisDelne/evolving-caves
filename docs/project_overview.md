@@ -96,8 +96,8 @@ I valori riportati corrispondono alla configurazione predefinita in `configs/def
 | Profondità massima degli alberi | 5                    |
 | Selezione                       | Tournament Selection |
 | Dimensione torneo               | 3                    |
-| Crossover                       | 70%                  |
-| Mutazione                       | 30%                  |
+| Slot non elitari assegnati al crossover | 70%           |
+| Slot non elitari assegnati alla mutazione | 30%         |
 | Elitismo                        | 2 individui          |
 | Scenari di training             | 5                    |
 | Scenari di test                 | 10                   |
@@ -105,6 +105,8 @@ I valori riportati corrispondono alla configurazione predefinita in `configs/def
 La popolazione iniziale viene generata con il metodo *Ramped Half-and-Half*, combinando gli approcci Full e Grow per ottenere alberi di strutture e profondità differenti.
 
 Il crossover scambia sottoalberi dello stesso tipo, mentre la mutazione sostituisce un sottoalbero con uno nuovo generato casualmente, mantenendo la compatibilità con la grammatica.
+
+Le percentuali indicano come vengono ripartiti gli slot della nuova generazione dopo aver copiato i due individui elite; non sono probabilità indipendenti applicate a ciascun individuo. Con una popolazione di 30 individui, 2 slot elite e una quota crossover del 70%, 20 slot sono assegnati a figli prodotti tramite crossover e i restanti 8 a figli prodotti tramite mutazione. Il crossover opera a coppie, quindi in questo caso vengono eseguite 10 operazioni. I genitori sono selezionati dalla popolazione precedente tramite tornei e possono essere scelti più volte.
 
 La selezione avviene mediante tornei di tre individui. I due genitori vengono selezionati con due tornei distinti.
 

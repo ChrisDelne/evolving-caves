@@ -19,7 +19,7 @@ _SECTION_KEYS = {
         "max_depth",
         "tournament_size",
         "elite_count",
-        "crossover_probability",
+        "crossover_offspring_fraction",
         "mutation_subtree_depth",
         "operator_attempts",
         "population_seed",
@@ -57,7 +57,7 @@ class GPConfig:
     max_depth: int
     tournament_size: int
     elite_count: int
-    crossover_probability: float
+    crossover_offspring_fraction: float
     mutation_subtree_depth: int
     operator_attempts: int
     population_seed: int
@@ -187,7 +187,9 @@ def load_config(path: Path | None = None) -> ExperimentConfig:
         max_depth=_integer(gp_data, "max_depth"),
         tournament_size=_integer(gp_data, "tournament_size"),
         elite_count=_integer(gp_data, "elite_count"),
-        crossover_probability=_number(gp_data, "crossover_probability"),
+        crossover_offspring_fraction=_number(
+            gp_data, "crossover_offspring_fraction"
+        ),
         mutation_subtree_depth=_integer(
             gp_data, "mutation_subtree_depth"
         ),
@@ -204,8 +206,10 @@ def load_config(path: Path | None = None) -> ExperimentConfig:
         raise ValueError("GP tree depth limits are invalid.")
     if gp.tournament_size < 1 or not 0 <= gp.elite_count <= gp.population_size:
         raise ValueError("Tournament size or elite count is invalid.")
-    if not 0.0 <= gp.crossover_probability <= 1.0:
-        raise ValueError("'crossover_probability' must be between 0 and 1.")
+    if not 0.0 <= gp.crossover_offspring_fraction <= 1.0:
+        raise ValueError(
+            "'crossover_offspring_fraction' must be between 0 and 1."
+        )
     if gp.mutation_subtree_depth < 1 or gp.operator_attempts < 1:
         raise ValueError("Mutation depth and operator attempts must be positive.")
     if gp.population_seed < 0 or gp.evolution_seed < 0:

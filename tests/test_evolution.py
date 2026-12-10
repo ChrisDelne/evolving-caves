@@ -409,7 +409,7 @@ def test_next_generation_with_one_remaining_slot():
         fitness_scores,
         random.Random(42),
         elite_count=2,
-        crossover_probability=1.0,
+        crossover_offspring_fraction=1.0,
     )
 
     assert len(new_population) == 3

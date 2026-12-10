@@ -18,7 +18,7 @@
         "max_depth": 5,
         "tournament_size": 3,
         "elite_count": 2,
-        "crossover_probability": 0.7,
+        "crossover_offspring_fraction": 0.7,
         "mutation_subtree_depth": 2,
         "operator_attempts": 20,
         "population_seed": 42,

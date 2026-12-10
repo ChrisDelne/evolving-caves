@@ -63,7 +63,7 @@ def main() -> None:
         seed=config.gp.evolution_seed,
         max_steps=config.ca.max_steps,
         elite_count=config.gp.elite_count,
-        crossover_probability=config.gp.crossover_probability,
+        crossover_offspring_fraction=config.gp.crossover_offspring_fraction,
         max_depth=config.gp.max_depth,
         tournament_size=config.gp.tournament_size,
         max_subtree_depth=config.gp.mutation_subtree_depth,

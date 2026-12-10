@@ -365,7 +365,7 @@ def create_next_generation(
     fitness_scores: list[float],
     rng: random.Random,
     elite_count: int = 2,
-    crossover_probability: float = 0.7,
+    crossover_offspring_fraction: float = 0.7,
     max_depth: int = 5,
     tournament_size: int = 3,
     max_subtree_depth: int = 2,
@@ -382,8 +382,10 @@ def create_next_generation(
     if not 0 <= elite_count <= len(population):
         raise ValueError("Invalid elite count.")
 
-    if not 0.0 <= crossover_probability <= 1.0:
-        raise ValueError("Crossover probability must be between 0 and 1.")
+    if not 0.0 <= crossover_offspring_fraction <= 1.0:
+        raise ValueError(
+            "Crossover offspring fraction must be between 0 and 1."
+        )
 
     if max_depth < 1:
         raise ValueError("Maximum depth must be at least 1.")
@@ -405,8 +407,11 @@ def create_next_generation(
 
     remaining_slots = len(population) - elite_count
 
-    # Alloca slot per crossover e mutation in base alla loro probabilità
-    crossover_slots = round(remaining_slots * crossover_probability)
+    # Allocate non-elite offspring slots by operator; this is not a per-child
+    # probability.
+    crossover_slots = round(
+        remaining_slots * crossover_offspring_fraction
+    )
     mutation_slots = remaining_slots - crossover_slots
 
     # Genera prole da crossover
@@ -522,7 +527,7 @@ def run_evolution(
     seed: int | None = None,
     max_steps: int = 20,
     elite_count: int = 2,
-    crossover_probability: float = 0.7,
+    crossover_offspring_fraction: float = 0.7,
     max_depth: int = 5,
     tournament_size: int = 3,
     max_subtree_depth: int = 2,
@@ -606,7 +611,7 @@ def run_evolution(
                 fitness_scores,
                 rng,
                 elite_count=elite_count,
-                crossover_probability=crossover_probability,
+                crossover_offspring_fraction=crossover_offspring_fraction,
                 max_depth=max_depth,
                 tournament_size=tournament_size,
                 max_subtree_depth=max_subtree_depth,
